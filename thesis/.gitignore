@@ -1,0 +1,4 @@
+# Ignore Word, PDF and PPTX files 
+*.docx 
+*.pdf  
+*.pptx 
