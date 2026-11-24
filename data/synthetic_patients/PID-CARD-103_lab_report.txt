@@ -1,0 +1,8 @@
+LAB REPORT - Lipid Profile & Cardiac Biomarkers
+Patient: Mohammad Irfan (ID: PID-CARD-103)
+Date: 2026-09-19
+- Total Cholesterol: 252.0 mg/dL (Ref: 125.0 - 200.0) [HIGH]
+- LDL Cholesterol: 168.0 mg/dL (Ref: < 100.0) [HIGH]
+- Triglycerides: 218.0 mg/dL (Ref: < 150.0) [HIGH]
+- Serum Potassium: 4.3 mEq/L (Ref: 3.50 - 5.00) [NORMAL]
+Summary: Marked dyslipidemia with hypercholesterolemia and elevated atherogenic LDL levels.

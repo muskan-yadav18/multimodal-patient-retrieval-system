@@ -1,0 +1,9 @@
+PRESCRIPTION - Fortis Escorts Heart Institute
+Doctor: Dr. Sunita Verma
+Patient: Mohammad Irfan (ID: PID-CARD-103)
+Date: 2026-09-20
+- Rx: Atorvastatin 40mg, Sig: 1 tab HS at bedtime
+- Rx: Lisinopril 10mg, Sig: 1 tab OD morning
+- Rx: Aspirin 75mg, Sig: 1 tab OD after lunch
+Advice: Strict cardiac low-fat diet. Daily 30 min brisk walk. Regular blood pressure logging morning and evening.
+Summary: Cardiology regimen for coronary artery disease, dyslipidemia, and systemic hypertension control.

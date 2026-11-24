@@ -1,0 +1,6 @@
+DIAGNOSTIC RADIOLOGY REPORT
+Modality: Abdominal Ultrasound (ROCO Style)
+Patient: Sunita Rao (ID: PID-ENDO-104)
+Date: 2026-10-27
+Findings: Diffuse increased hepatic parenchymal echogenicity with sound attenuation, diagnostic of Grade 1-2 hepatic steatosis (fatty liver). Normal pancreas, kidneys, and spleen.
+Summary: Abdominal ultrasound revealing metabolic hepatic steatosis consistent with diabetic metabolic syndrome.

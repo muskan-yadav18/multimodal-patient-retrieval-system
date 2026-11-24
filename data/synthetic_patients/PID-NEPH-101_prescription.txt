@@ -1,0 +1,9 @@
+PRESCRIPTION - Apollo Institute of Renal Sciences
+Doctor: Dr. Amit Sharma
+Patient: Rajesh Kumar (ID: PID-NEPH-101)
+Date: 2026-10-15
+- Rx: Furosemide 40mg, Sig: 1 tab OD morning before food
+- Rx: Sodium Bicarbonate 500mg, Sig: 1 tab TDS after meals
+- Rx: Calcium Acetate 667mg, Sig: 1 tab BD with meals
+Advice: Strict low-potassium, low-sodium renal diet. Monitor 24-hr urine output and daily weight.
+Summary: Prescription for Stage 4 Chronic Kidney Disease management with loop diuretic and phosphate binder.

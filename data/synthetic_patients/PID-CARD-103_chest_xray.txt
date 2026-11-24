@@ -1,0 +1,6 @@
+DIAGNOSTIC RADIOLOGY REPORT
+Modality: Chest Radiograph PA View (IU Chest X-Ray Style)
+Patient: Mohammad Irfan (ID: PID-CARD-103)
+Date: 2026-09-19
+Findings: Marked cardiomegaly with cardiothoracic ratio measured at 0.58. Bilateral perihilar prominence consistent with mild pulmonary venous hypertension. Clear lung parenchyma.
+Summary: PA chest radiograph showing cardiomegaly and mild pulmonary congestion.

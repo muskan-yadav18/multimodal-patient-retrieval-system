@@ -1,0 +1,8 @@
+LAB REPORT - Complete Blood Count & Inflammatory Markers
+Patient: Anita Patel (ID: PID-PULM-102)
+Date: 2026-11-01
+- White Blood Cells (WBC): 16.4 x10^3/uL (Ref: 4.0 - 11.0) [HIGH]
+- Neutrophils Percentage: 84.5 % (Ref: 40.0 - 75.0) [HIGH]
+- Hemoglobin: 12.8 g/dL (Ref: 12.0 - 15.5) [NORMAL]
+- Platelet Count: 290.0 x10^3/uL (Ref: 150.0 - 450.0) [NORMAL]
+Summary: Leukocytosis with significant neutrophilic shift and elevated inflammatory reaction suggestive of acute bacterial infection.

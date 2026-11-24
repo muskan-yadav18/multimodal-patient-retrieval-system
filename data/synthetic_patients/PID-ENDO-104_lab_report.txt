@@ -1,0 +1,8 @@
+LAB REPORT - Comprehensive Glycemic Profile & Metabolic Chemistry
+Patient: Sunita Rao (ID: PID-ENDO-104)
+Date: 2026-10-27
+- Fasting Blood Sugar: 182.0 mg/dL (Ref: 70.0 - 99.0) [HIGH]
+- HbA1c (Glycated Hb): 8.85 % (Ref: 4.00 - 5.60) [HIGH]
+- Serum Creatinine: 0.95 mg/dL (Ref: 0.60 - 1.20) [NORMAL]
+- Total Cholesterol: 185.0 mg/dL (Ref: 125.0 - 200.0) [NORMAL]
+Summary: Severely elevated fasting glycemia and HbA1c demonstrating poor glycemic control in Type 2 Diabetes.

@@ -1,0 +1,9 @@
+PRESCRIPTION - Metro Chest and Respiratory Care
+Doctor: Dr. Vikas Gupta
+Patient: Anita Patel (ID: PID-PULM-102)
+Date: 2026-11-02
+- Rx: Azithromycin 500mg, Sig: 1 tab OD x 5 days
+- Rx: Amoxicillin-Clavulanate 625mg, Sig: 1 tab BD x 7 days
+- Rx: Levosalbutamol Inhaler 50mcg, Sig: 2 puffs TID SOS
+Advice: Deep breathing spirometry exercises. Steam inhalation twice daily. Repeat CXR in 3 weeks.
+Summary: Prescription for community-acquired bacterial pneumonia treatment with dual antibiotic coverage.

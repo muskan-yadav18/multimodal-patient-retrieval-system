@@ -1,0 +1,9 @@
+LAB REPORT - Renal Function Panel & Serum Electrolytes
+Patient: Rajesh Kumar (ID: PID-NEPH-101)
+Date: 2026-10-14
+- Serum Creatinine: 2.85 mg/dL (Ref: 0.60 - 1.20) [HIGH]
+- Blood Urea Nitrogen: 44.0 mg/dL (Ref: 7.0 - 20.0) [HIGH]
+- Estimated GFR (eGFR): 23.5 mL/min/1.73m2 (Ref: 90.0 - 120.0) [LOW]
+- Serum Potassium: 5.25 mEq/L (Ref: 3.50 - 5.00) [HIGH]
+- Serum Sodium: 138.0 mEq/L (Ref: 135.0 - 145.0) [NORMAL]
+Summary: Elevated serum creatinine (2.85 mg/dL) and BUN (44 mg/dL) with reduced eGFR indicating advanced chronic renal impairment.

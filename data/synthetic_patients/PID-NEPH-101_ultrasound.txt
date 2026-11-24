@@ -1,0 +1,6 @@
+DIAGNOSTIC RADIOLOGY REPORT
+Modality: Renal B-Mode Ultrasound
+Patient: Rajesh Kumar (ID: PID-NEPH-101)
+Date: 2026-10-14
+Findings: Bilateral reduced kidney dimensions (Right: 8.2cm, Left: 8.0cm). Diffuse increased cortical echogenicity with loss of corticomedullary differentiation. No hydronephrosis or calculi.
+Summary: Renal ultrasound demonstrating bilateral chronic parenchymal renal disease with cortical thinning.

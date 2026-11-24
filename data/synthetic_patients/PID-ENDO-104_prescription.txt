@@ -1,0 +1,9 @@
+PRESCRIPTION - Endocrine & Diabetes Care Center
+Doctor: Dr. K. L. Roy
+Patient: Sunita Rao (ID: PID-ENDO-104)
+Date: 2026-10-28
+- Rx: Metformin 1000mg, Sig: 1 tab BD immediately after meals
+- Rx: Empagliflozin 10mg, Sig: 1 tab OD morning
+- Rx: Amlodipine 5mg, Sig: 1 tab OD morning
+Advice: Self-monitor fasting and post-prandial blood glucose twice weekly. Diabetic foot care compliance.
+Summary: Prescription for uncontrolled Type 2 Diabetes Mellitus with SGLT2 inhibitor and biguanide therapy.

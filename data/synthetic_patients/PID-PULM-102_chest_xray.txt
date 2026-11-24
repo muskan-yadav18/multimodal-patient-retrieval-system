@@ -1,0 +1,6 @@
+DIAGNOSTIC RADIOLOGY REPORT
+Modality: Chest Radiograph PA View (MIMIC-CXR Style)
+Patient: Anita Patel (ID: PID-PULM-102)
+Date: 2026-11-01
+Findings: Dense consolidation in the right lower lobe with visible air bronchograms. Costophrenic angles are clear. Normal cardiac silhouette. Impression: Right lower lobe acute lobar pneumonia.
+Summary: Frontal chest radiograph demonstrating right lower lobe alveolar consolidation and dense infiltrates.

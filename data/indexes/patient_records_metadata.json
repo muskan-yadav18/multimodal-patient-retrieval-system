@@ -1,0 +1,304 @@
+[
+  {
+    "record_id": "PID-NEPH-101_prescription",
+    "patient_id": "PID-NEPH-101",
+    "patient_name": "Rajesh Kumar",
+    "category": "nephrology",
+    "modality": "handwritten_prescription",
+    "record_date": "2026-10-15",
+    "file_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-NEPH-101_prescription.png",
+    "text_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-NEPH-101_prescription.txt",
+    "clinical_summary": "Prescription for Stage 4 Chronic Kidney Disease management with loop diuretic and phosphate binder.",
+    "extracted_text": "PRESCRIPTION - Apollo Institute of Renal Sciences\nDoctor: Dr. Amit Sharma\nPatient: Rajesh Kumar (ID: PID-NEPH-101)\nDate: 2026-10-15\n- Rx: Furosemide 40mg, Sig: 1 tab OD morning before food\n- Rx: Sodium Bicarbonate 500mg, Sig: 1 tab TDS after meals\n- Rx: Calcium Acetate 667mg, Sig: 1 tab BD with meals\nAdvice: Strict low-potassium, low-sodium renal diet. Monitor 24-hr urine output and daily weight.\nSummary: Prescription for Stage 4 Chronic Kidney Disease management with loop diuretic and phosphate binder.",
+    "confidence_score": 0.92,
+    "full_text": "PRESCRIPTION - Apollo Institute of Renal Sciences\nDoctor: Dr. Amit Sharma\nPatient: Rajesh Kumar (ID: PID-NEPH-101)\nDate: 2026-10-15\n- Rx: Furosemide 40mg, Sig: 1 tab OD morning before food\n- Rx: Sodium Bicarbonate 500mg, Sig: 1 tab TDS after meals\n- Rx: Calcium Acetate 667mg, Sig: 1 tab BD with meals\nAdvice: Strict low-potassium, low-sodium renal diet. Monitor 24-hr urine output and daily weight.\nSummary: Prescription for Stage 4 Chronic Kidney Disease management with loop diuretic and phosphate binder.",
+    "detected_medications": [
+      "Furosemide"
+    ],
+    "detected_dosages": [
+      "40mg",
+      "1 tab",
+      "OD",
+      "500mg",
+      "1 tab",
+      "667mg",
+      "1 tab",
+      "BD"
+    ]
+  },
+  {
+    "record_id": "PID-NEPH-101_lab_report",
+    "patient_id": "PID-NEPH-101",
+    "patient_name": "Rajesh Kumar",
+    "category": "nephrology",
+    "modality": "scanned_lab_report",
+    "record_date": "2026-10-14",
+    "file_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-NEPH-101_lab_report.png",
+    "text_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-NEPH-101_lab_report.txt",
+    "clinical_summary": "Elevated serum creatinine (2.85 mg/dL) and BUN (44 mg/dL) with reduced eGFR indicating advanced chronic renal impairment.",
+    "extracted_text": "LAB REPORT - Renal Function Panel & Serum Electrolytes\nPatient: Rajesh Kumar (ID: PID-NEPH-101)\nDate: 2026-10-14\n- Serum Creatinine: 2.85 mg/dL (Ref: 0.60 - 1.20) [HIGH]\n- Blood Urea Nitrogen: 44.0 mg/dL (Ref: 7.0 - 20.0) [HIGH]\n- Estimated GFR (eGFR): 23.5 mL/min/1.73m2 (Ref: 90.0 - 120.0) [LOW]\n- Serum Potassium: 5.25 mEq/L (Ref: 3.50 - 5.00) [HIGH]\n- Serum Sodium: 138.0 mEq/L (Ref: 135.0 - 145.0) [NORMAL]\nSummary: Elevated serum creatinine (2.85 mg/dL) and BUN (44 mg/dL) with reduced eGFR indicating advanced chronic renal impairment.",
+    "confidence_score": 0.9,
+    "full_text": "LAB REPORT - Renal Function Panel & Serum Electrolytes\nPatient: Rajesh Kumar (ID: PID-NEPH-101)\nDate: 2026-10-14\n- Serum Creatinine: 2.85 mg/dL (Ref: 0.60 - 1.20) [HIGH]\n- Blood Urea Nitrogen: 44.0 mg/dL (Ref: 7.0 - 20.0) [HIGH]\n- Estimated GFR (eGFR): 23.5 mL/min/1.73m2 (Ref: 90.0 - 120.0) [LOW]\n- Serum Potassium: 5.25 mEq/L (Ref: 3.50 - 5.00) [HIGH]\n- Serum Sodium: 138.0 mEq/L (Ref: 135.0 - 145.0) [NORMAL]\nSummary: Elevated serum creatinine (2.85 mg/dL) and BUN (44 mg/dL) with reduced eGFR indicating advanced chronic renal impairment.",
+    "structured_tests": {
+      "creatinine": {
+        "value": 2.85,
+        "unit": "mg/dL",
+        "reference_range": "0.6 - 1.2 mg/dL",
+        "status": "HIGH"
+      },
+      "blood_urea_nitrogen": {
+        "value": 44.0,
+        "unit": "mg/dL",
+        "reference_range": "7.0 - 20.0 mg/dL",
+        "status": "HIGH"
+      },
+      "potassium": {
+        "value": 5.25,
+        "unit": "mEq/L",
+        "reference_range": "3.5 - 5.0 mEq/L",
+        "status": "HIGH"
+      },
+      "sodium": {
+        "value": 138.0,
+        "unit": "mEq/L",
+        "reference_range": "135.0 - 145.0 mEq/L",
+        "status": "NORMAL"
+      }
+    },
+    "abnormal_flags": [
+      "creatinine",
+      "blood_urea_nitrogen",
+      "potassium"
+    ]
+  },
+  {
+    "record_id": "PID-NEPH-101_ultrasound",
+    "patient_id": "PID-NEPH-101",
+    "patient_name": "Rajesh Kumar",
+    "category": "nephrology",
+    "modality": "diagnostic_image",
+    "record_date": "2026-10-14",
+    "file_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-NEPH-101_ultrasound.png",
+    "text_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-NEPH-101_ultrasound.txt",
+    "clinical_summary": "Renal ultrasound demonstrating bilateral chronic parenchymal renal disease with cortical thinning.",
+    "extracted_text": "DIAGNOSTIC RADIOLOGY REPORT\nModality: Renal B-Mode Ultrasound\nPatient: Rajesh Kumar (ID: PID-NEPH-101)\nDate: 2026-10-14\nFindings: Bilateral reduced kidney dimensions (Right: 8.2cm, Left: 8.0cm). Diffuse increased cortical echogenicity with loss of corticomedullary differentiation. No hydronephrosis or calculi.\nSummary: Renal ultrasound demonstrating bilateral chronic parenchymal renal disease with cortical thinning.",
+    "confidence_score": 0.6689,
+    "quality_score": 0.6689,
+    "clinical_impression": "DIAGNOSTIC RADIOLOGY REPORT\nModality: Renal B-Mode Ultrasound\nPatient: Rajesh Kumar (ID: PID-NEPH-101)\nDate: 2026-10-14\nFindings: Bilateral reduced kidney dimensions (Right: 8.2cm, Left: 8.0cm). Diffuse increased cortical echogenicity with loss of corticomedullary differentiation. No hydronephrosis or calculi.\nSummary: Renal ultrasound demonstrating bilateral chronic parenchymal renal disease with cortical thinning."
+  },
+  {
+    "record_id": "PID-PULM-102_prescription",
+    "patient_id": "PID-PULM-102",
+    "patient_name": "Anita Patel",
+    "category": "pulmonology",
+    "modality": "handwritten_prescription",
+    "record_date": "2026-11-02",
+    "file_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-PULM-102_prescription.png",
+    "text_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-PULM-102_prescription.txt",
+    "clinical_summary": "Prescription for community-acquired bacterial pneumonia treatment with dual antibiotic coverage.",
+    "extracted_text": "PRESCRIPTION - Metro Chest and Respiratory Care\nDoctor: Dr. Vikas Gupta\nPatient: Anita Patel (ID: PID-PULM-102)\nDate: 2026-11-02\n- Rx: Azithromycin 500mg, Sig: 1 tab OD x 5 days\n- Rx: Amoxicillin-Clavulanate 625mg, Sig: 1 tab BD x 7 days\n- Rx: Levosalbutamol Inhaler 50mcg, Sig: 2 puffs TID SOS\nAdvice: Deep breathing spirometry exercises. Steam inhalation twice daily. Repeat CXR in 3 weeks.\nSummary: Prescription for community-acquired bacterial pneumonia treatment with dual antibiotic coverage.",
+    "confidence_score": 0.92,
+    "full_text": "PRESCRIPTION - Metro Chest and Respiratory Care\nDoctor: Dr. Vikas Gupta\nPatient: Anita Patel (ID: PID-PULM-102)\nDate: 2026-11-02\n- Rx: Azithromycin 500mg, Sig: 1 tab OD x 5 days\n- Rx: Amoxicillin-Clavulanate 625mg, Sig: 1 tab BD x 7 days\n- Rx: Levosalbutamol Inhaler 50mcg, Sig: 2 puffs TID SOS\nAdvice: Deep breathing spirometry exercises. Steam inhalation twice daily. Repeat CXR in 3 weeks.\nSummary: Prescription for community-acquired bacterial pneumonia treatment with dual antibiotic coverage.",
+    "detected_medications": [
+      "Amoxicillin",
+      "Azithromycin"
+    ],
+    "detected_dosages": [
+      "500mg",
+      "1 tab",
+      "OD",
+      "625mg",
+      "1 tab",
+      "BD",
+      "50mcg",
+      "TID",
+      "SOS"
+    ]
+  },
+  {
+    "record_id": "PID-PULM-102_lab_report",
+    "patient_id": "PID-PULM-102",
+    "patient_name": "Anita Patel",
+    "category": "pulmonology",
+    "modality": "scanned_lab_report",
+    "record_date": "2026-11-01",
+    "file_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-PULM-102_lab_report.png",
+    "text_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-PULM-102_lab_report.txt",
+    "clinical_summary": "Leukocytosis with significant neutrophilic shift and elevated inflammatory reaction suggestive of acute bacterial infection.",
+    "extracted_text": "LAB REPORT - Complete Blood Count & Inflammatory Markers\nPatient: Anita Patel (ID: PID-PULM-102)\nDate: 2026-11-01\n- White Blood Cells (WBC): 16.4 x10^3/uL (Ref: 4.0 - 11.0) [HIGH]\n- Neutrophils Percentage: 84.5 % (Ref: 40.0 - 75.0) [HIGH]\n- Hemoglobin: 12.8 g/dL (Ref: 12.0 - 15.5) [NORMAL]\n- Platelet Count: 290.0 x10^3/uL (Ref: 150.0 - 450.0) [NORMAL]\nSummary: Leukocytosis with significant neutrophilic shift and elevated inflammatory reaction suggestive of acute bacterial infection.",
+    "confidence_score": 0.9,
+    "full_text": "LAB REPORT - Complete Blood Count & Inflammatory Markers\nPatient: Anita Patel (ID: PID-PULM-102)\nDate: 2026-11-01\n- White Blood Cells (WBC): 16.4 x10^3/uL (Ref: 4.0 - 11.0) [HIGH]\n- Neutrophils Percentage: 84.5 % (Ref: 40.0 - 75.0) [HIGH]\n- Hemoglobin: 12.8 g/dL (Ref: 12.0 - 15.5) [NORMAL]\n- Platelet Count: 290.0 x10^3/uL (Ref: 150.0 - 450.0) [NORMAL]\nSummary: Leukocytosis with significant neutrophilic shift and elevated inflammatory reaction suggestive of acute bacterial infection.",
+    "structured_tests": {
+      "hemoglobin": {
+        "value": 12.8,
+        "unit": "g/dL",
+        "reference_range": "12.0 - 16.0 g/dL",
+        "status": "NORMAL"
+      }
+    },
+    "abnormal_flags": []
+  },
+  {
+    "record_id": "PID-PULM-102_chest_xray",
+    "patient_id": "PID-PULM-102",
+    "patient_name": "Anita Patel",
+    "category": "pulmonology",
+    "modality": "diagnostic_image",
+    "record_date": "2026-11-01",
+    "file_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-PULM-102_chest_xray.png",
+    "text_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-PULM-102_chest_xray.txt",
+    "clinical_summary": "Frontal chest radiograph demonstrating right lower lobe alveolar consolidation and dense infiltrates.",
+    "extracted_text": "DIAGNOSTIC RADIOLOGY REPORT\nModality: Chest Radiograph PA View (MIMIC-CXR Style)\nPatient: Anita Patel (ID: PID-PULM-102)\nDate: 2026-11-01\nFindings: Dense consolidation in the right lower lobe with visible air bronchograms. Costophrenic angles are clear. Normal cardiac silhouette. Impression: Right lower lobe acute lobar pneumonia.\nSummary: Frontal chest radiograph demonstrating right lower lobe alveolar consolidation and dense infiltrates.",
+    "confidence_score": 1.0,
+    "quality_score": 1.0,
+    "clinical_impression": "DIAGNOSTIC RADIOLOGY REPORT\nModality: Chest Radiograph PA View (MIMIC-CXR Style)\nPatient: Anita Patel (ID: PID-PULM-102)\nDate: 2026-11-01\nFindings: Dense consolidation in the right lower lobe with visible air bronchograms. Costophrenic angles are clear. Normal cardiac silhouette. Impression: Right lower lobe acute lobar pneumonia.\nSummary: Frontal chest radiograph demonstrating right lower lobe alveolar consolidation and dense infiltrates."
+  },
+  {
+    "record_id": "PID-CARD-103_prescription",
+    "patient_id": "PID-CARD-103",
+    "patient_name": "Mohammad Irfan",
+    "category": "cardiology",
+    "modality": "handwritten_prescription",
+    "record_date": "2026-09-20",
+    "file_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-CARD-103_prescription.png",
+    "text_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-CARD-103_prescription.txt",
+    "clinical_summary": "Cardiology regimen for coronary artery disease, dyslipidemia, and systemic hypertension control.",
+    "extracted_text": "PRESCRIPTION - Fortis Escorts Heart Institute\nDoctor: Dr. Sunita Verma\nPatient: Mohammad Irfan (ID: PID-CARD-103)\nDate: 2026-09-20\n- Rx: Atorvastatin 40mg, Sig: 1 tab HS at bedtime\n- Rx: Lisinopril 10mg, Sig: 1 tab OD morning\n- Rx: Aspirin 75mg, Sig: 1 tab OD after lunch\nAdvice: Strict cardiac low-fat diet. Daily 30 min brisk walk. Regular blood pressure logging morning and evening.\nSummary: Cardiology regimen for coronary artery disease, dyslipidemia, and systemic hypertension control.",
+    "confidence_score": 0.92,
+    "full_text": "PRESCRIPTION - Fortis Escorts Heart Institute\nDoctor: Dr. Sunita Verma\nPatient: Mohammad Irfan (ID: PID-CARD-103)\nDate: 2026-09-20\n- Rx: Atorvastatin 40mg, Sig: 1 tab HS at bedtime\n- Rx: Lisinopril 10mg, Sig: 1 tab OD morning\n- Rx: Aspirin 75mg, Sig: 1 tab OD after lunch\nAdvice: Strict cardiac low-fat diet. Daily 30 min brisk walk. Regular blood pressure logging morning and evening.\nSummary: Cardiology regimen for coronary artery disease, dyslipidemia, and systemic hypertension control.",
+    "detected_medications": [
+      "Atorvastatin",
+      "Lisinopril"
+    ],
+    "detected_dosages": [
+      "40mg",
+      "1 tab",
+      "HS",
+      "10mg",
+      "1 tab",
+      "OD",
+      "75mg",
+      "1 tab",
+      "OD"
+    ]
+  },
+  {
+    "record_id": "PID-CARD-103_lab_report",
+    "patient_id": "PID-CARD-103",
+    "patient_name": "Mohammad Irfan",
+    "category": "cardiology",
+    "modality": "scanned_lab_report",
+    "record_date": "2026-09-19",
+    "file_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-CARD-103_lab_report.png",
+    "text_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-CARD-103_lab_report.txt",
+    "clinical_summary": "Marked dyslipidemia with hypercholesterolemia and elevated atherogenic LDL levels.",
+    "extracted_text": "LAB REPORT - Lipid Profile & Cardiac Biomarkers\nPatient: Mohammad Irfan (ID: PID-CARD-103)\nDate: 2026-09-19\n- Total Cholesterol: 252.0 mg/dL (Ref: 125.0 - 200.0) [HIGH]\n- LDL Cholesterol: 168.0 mg/dL (Ref: < 100.0) [HIGH]\n- Triglycerides: 218.0 mg/dL (Ref: < 150.0) [HIGH]\n- Serum Potassium: 4.3 mEq/L (Ref: 3.50 - 5.00) [NORMAL]\nSummary: Marked dyslipidemia with hypercholesterolemia and elevated atherogenic LDL levels.",
+    "confidence_score": 0.9,
+    "full_text": "LAB REPORT - Lipid Profile & Cardiac Biomarkers\nPatient: Mohammad Irfan (ID: PID-CARD-103)\nDate: 2026-09-19\n- Total Cholesterol: 252.0 mg/dL (Ref: 125.0 - 200.0) [HIGH]\n- LDL Cholesterol: 168.0 mg/dL (Ref: < 100.0) [HIGH]\n- Triglycerides: 218.0 mg/dL (Ref: < 150.0) [HIGH]\n- Serum Potassium: 4.3 mEq/L (Ref: 3.50 - 5.00) [NORMAL]\nSummary: Marked dyslipidemia with hypercholesterolemia and elevated atherogenic LDL levels.",
+    "structured_tests": {
+      "potassium": {
+        "value": 4.3,
+        "unit": "mEq/L",
+        "reference_range": "3.5 - 5.0 mEq/L",
+        "status": "NORMAL"
+      },
+      "total_cholesterol": {
+        "value": 252.0,
+        "unit": "mg/dL",
+        "reference_range": "125.0 - 200.0 mg/dL",
+        "status": "HIGH"
+      }
+    },
+    "abnormal_flags": [
+      "total_cholesterol"
+    ]
+  },
+  {
+    "record_id": "PID-CARD-103_chest_xray",
+    "patient_id": "PID-CARD-103",
+    "patient_name": "Mohammad Irfan",
+    "category": "cardiology",
+    "modality": "diagnostic_image",
+    "record_date": "2026-09-19",
+    "file_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-CARD-103_chest_xray.png",
+    "text_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-CARD-103_chest_xray.txt",
+    "clinical_summary": "PA chest radiograph showing cardiomegaly and mild pulmonary congestion.",
+    "extracted_text": "DIAGNOSTIC RADIOLOGY REPORT\nModality: Chest Radiograph PA View (IU Chest X-Ray Style)\nPatient: Mohammad Irfan (ID: PID-CARD-103)\nDate: 2026-09-19\nFindings: Marked cardiomegaly with cardiothoracic ratio measured at 0.58. Bilateral perihilar prominence consistent with mild pulmonary venous hypertension. Clear lung parenchyma.\nSummary: PA chest radiograph showing cardiomegaly and mild pulmonary congestion.",
+    "confidence_score": 1.0,
+    "quality_score": 1.0,
+    "clinical_impression": "DIAGNOSTIC RADIOLOGY REPORT\nModality: Chest Radiograph PA View (IU Chest X-Ray Style)\nPatient: Mohammad Irfan (ID: PID-CARD-103)\nDate: 2026-09-19\nFindings: Marked cardiomegaly with cardiothoracic ratio measured at 0.58. Bilateral perihilar prominence consistent with mild pulmonary venous hypertension. Clear lung parenchyma.\nSummary: PA chest radiograph showing cardiomegaly and mild pulmonary congestion."
+  },
+  {
+    "record_id": "PID-ENDO-104_prescription",
+    "patient_id": "PID-ENDO-104",
+    "patient_name": "Sunita Rao",
+    "category": "endocrinology",
+    "modality": "handwritten_prescription",
+    "record_date": "2026-10-28",
+    "file_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-ENDO-104_prescription.png",
+    "text_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-ENDO-104_prescription.txt",
+    "clinical_summary": "Prescription for uncontrolled Type 2 Diabetes Mellitus with SGLT2 inhibitor and biguanide therapy.",
+    "extracted_text": "PRESCRIPTION - Endocrine & Diabetes Care Center\nDoctor: Dr. K. L. Roy\nPatient: Sunita Rao (ID: PID-ENDO-104)\nDate: 2026-10-28\n- Rx: Metformin 1000mg, Sig: 1 tab BD immediately after meals\n- Rx: Empagliflozin 10mg, Sig: 1 tab OD morning\n- Rx: Amlodipine 5mg, Sig: 1 tab OD morning\nAdvice: Self-monitor fasting and post-prandial blood glucose twice weekly. Diabetic foot care compliance.\nSummary: Prescription for uncontrolled Type 2 Diabetes Mellitus with SGLT2 inhibitor and biguanide therapy.",
+    "confidence_score": 0.92,
+    "full_text": "PRESCRIPTION - Endocrine & Diabetes Care Center\nDoctor: Dr. K. L. Roy\nPatient: Sunita Rao (ID: PID-ENDO-104)\nDate: 2026-10-28\n- Rx: Metformin 1000mg, Sig: 1 tab BD immediately after meals\n- Rx: Empagliflozin 10mg, Sig: 1 tab OD morning\n- Rx: Amlodipine 5mg, Sig: 1 tab OD morning\nAdvice: Self-monitor fasting and post-prandial blood glucose twice weekly. Diabetic foot care compliance.\nSummary: Prescription for uncontrolled Type 2 Diabetes Mellitus with SGLT2 inhibitor and biguanide therapy.",
+    "detected_medications": [
+      "Amlodipine",
+      "Metformin"
+    ],
+    "detected_dosages": [
+      "1000mg",
+      "1 tab",
+      "BD",
+      "10mg",
+      "1 tab",
+      "OD",
+      "5mg",
+      "1 tab",
+      "OD"
+    ]
+  },
+  {
+    "record_id": "PID-ENDO-104_lab_report",
+    "patient_id": "PID-ENDO-104",
+    "patient_name": "Sunita Rao",
+    "category": "endocrinology",
+    "modality": "scanned_lab_report",
+    "record_date": "2026-10-27",
+    "file_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-ENDO-104_lab_report.png",
+    "text_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-ENDO-104_lab_report.txt",
+    "clinical_summary": "Severely elevated fasting glycemia and HbA1c demonstrating poor glycemic control in Type 2 Diabetes.",
+    "extracted_text": "LAB REPORT - Comprehensive Glycemic Profile & Metabolic Chemistry\nPatient: Sunita Rao (ID: PID-ENDO-104)\nDate: 2026-10-27\n- Fasting Blood Sugar: 182.0 mg/dL (Ref: 70.0 - 99.0) [HIGH]\n- HbA1c (Glycated Hb): 8.85 % (Ref: 4.00 - 5.60) [HIGH]\n- Serum Creatinine: 0.95 mg/dL (Ref: 0.60 - 1.20) [NORMAL]\n- Total Cholesterol: 185.0 mg/dL (Ref: 125.0 - 200.0) [NORMAL]\nSummary: Severely elevated fasting glycemia and HbA1c demonstrating poor glycemic control in Type 2 Diabetes.",
+    "confidence_score": 0.9,
+    "full_text": "LAB REPORT - Comprehensive Glycemic Profile & Metabolic Chemistry\nPatient: Sunita Rao (ID: PID-ENDO-104)\nDate: 2026-10-27\n- Fasting Blood Sugar: 182.0 mg/dL (Ref: 70.0 - 99.0) [HIGH]\n- HbA1c (Glycated Hb): 8.85 % (Ref: 4.00 - 5.60) [HIGH]\n- Serum Creatinine: 0.95 mg/dL (Ref: 0.60 - 1.20) [NORMAL]\n- Total Cholesterol: 185.0 mg/dL (Ref: 125.0 - 200.0) [NORMAL]\nSummary: Severely elevated fasting glycemia and HbA1c demonstrating poor glycemic control in Type 2 Diabetes.",
+    "structured_tests": {
+      "creatinine": {
+        "value": 0.95,
+        "unit": "mg/dL",
+        "reference_range": "0.6 - 1.2 mg/dL",
+        "status": "NORMAL"
+      },
+      "total_cholesterol": {
+        "value": 185.0,
+        "unit": "mg/dL",
+        "reference_range": "125.0 - 200.0 mg/dL",
+        "status": "NORMAL"
+      }
+    },
+    "abnormal_flags": []
+  },
+  {
+    "record_id": "PID-ENDO-104_ultrasound",
+    "patient_id": "PID-ENDO-104",
+    "patient_name": "Sunita Rao",
+    "category": "endocrinology",
+    "modality": "diagnostic_image",
+    "record_date": "2026-10-27",
+    "file_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-ENDO-104_ultrasound.png",
+    "text_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-ENDO-104_ultrasound.txt",
+    "clinical_summary": "Abdominal ultrasound revealing metabolic hepatic steatosis consistent with diabetic metabolic syndrome.",
+    "extracted_text": "DIAGNOSTIC RADIOLOGY REPORT\nModality: Abdominal Ultrasound (ROCO Style)\nPatient: Sunita Rao (ID: PID-ENDO-104)\nDate: 2026-10-27\nFindings: Diffuse increased hepatic parenchymal echogenicity with sound attenuation, diagnostic of Grade 1-2 hepatic steatosis (fatty liver). Normal pancreas, kidneys, and spleen.\nSummary: Abdominal ultrasound revealing metabolic hepatic steatosis consistent with diabetic metabolic syndrome.",
+    "confidence_score": 0.6709,
+    "quality_score": 0.6709,
+    "clinical_impression": "DIAGNOSTIC RADIOLOGY REPORT\nModality: Abdominal Ultrasound (ROCO Style)\nPatient: Sunita Rao (ID: PID-ENDO-104)\nDate: 2026-10-27\nFindings: Diffuse increased hepatic parenchymal echogenicity with sound attenuation, diagnostic of Grade 1-2 hepatic steatosis (fatty liver). Normal pancreas, kidneys, and spleen.\nSummary: Abdominal ultrasound revealing metabolic hepatic steatosis consistent with diabetic metabolic syndrome."
+  }
+]
