@@ -21,8 +21,11 @@ for path in [DATA_DIR, INDEX_DIR, SYNTHETIC_DATA_DIR, DOCS_DIR, THESIS_DIR]:
     path.mkdir(parents=True, exist_ok=True)
 
 # Hardware Configuration
-import torch
-DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+try:
+    import torch
+    DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+except Exception:
+    DEVICE = "cpu"  # Fallback when torch is unavailable
 
 # Multimodal Embedding Configuration
 EMBEDDING_DIM = 512

@@ -1,30 +1,53 @@
 """
 Retrieval Stage: Clinical-Relevance Re-Ranking Module.
 Re-orders hybrid candidate records using medical entity coverage,
-modality diversification bonus, temporal recency, and OCR confidence.
+progressive modality diversification, temporal recency, and OCR confidence.
 """
 
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, FrozenSet
 import datetime
 import re
+
 
 class ClinicalRelevanceReranker:
     """
     Ranks multimodal candidate records according to healthcare diagnostic criteria:
-    - Clinical concept alignment (matching medical terminology & pathology)
-    - Modality diversification (ensuring balanced cross-modal patient evidence)
-    - Temporal decay (recent vs historical baseline)
-    - OCR transcription confidence
+    - Clinical concept alignment (word-boundary-safe O(1) set intersection)
+    - Progressive modality diversification (promotes balanced Rx + Lab + Imaging triads)
+    - Temporal decay (recent vs historical records)
+    - OCR / image transcription confidence
     """
 
-    # Clinical ontology concept clusters
     CONCEPT_CLUSTERS = {
-        "renal": ["kidney", "renal", "creatinine", "egfr", "bun", "urea", "nephrology", "dialysis", "nephrotic"],
-        "pulmonary": ["lung", "pulmonary", "pneumonia", "chest", "xray", "infiltrate", "opacity", "cough", "sputum", "bronchitis"],
-        "cardiovascular": ["heart", "cardiac", "cardiomegaly", "infarction", "troponin", "hypertension", "bp", "ecg", "stemi"],
-        "endocrine": ["diabetes", "glucose", "metformin", "hba1c", "insulin", "pancreas", "sugar", "hyperglycemia"],
-        "hepatic": ["liver", "hepatic", "bilirubin", "alt", "ast", "jaundice", "cirrhosis", "hepatitis"]
+        "renal": frozenset({
+            "kidney", "renal", "creatinine", "egfr", "gfr", "bun", "urea",
+            "nephrology", "dialysis", "nephrotic", "furosemide", "ultrasound",
+            "cortical", "parenchymal", "hydronephrosis",
+        }),
+        "pulmonary": frozenset({
+            "lung", "pulmonary", "pneumonia", "chest", "xray", "x-ray",
+            "infiltrate", "opacity", "consolidation", "bronchograms",
+            "cough", "sputum", "bronchitis", "azithromycin", "amoxicillin",
+            "clavulanate", "levosalbutamol", "leukocytosis", "wbc", "neutrophils",
+        }),
+        "cardiovascular": frozenset({
+            "heart", "cardiac", "cardiology", "cardiomegaly", "infarction",
+            "troponin", "hypertension", "bp", "ecg", "stemi", "atorvastatin",
+            "lisinopril", "aspirin", "cholesterol", "ldl", "triglycerides",
+            "dyslipidemia", "coronary",
+        }),
+        "endocrine": frozenset({
+            "diabetes", "diabetic", "glucose", "metformin", "empagliflozin",
+            "hba1c", "glycated", "glycemic", "insulin", "pancreas", "sugar",
+            "hyperglycemia", "endocrinology", "amlodipine", "steatosis",
+        }),
+        "hepatic": frozenset({
+            "liver", "hepatic", "bilirubin", "alt", "ast", "jaundice",
+            "cirrhosis", "hepatitis", "steatosis", "fatty",
+        }),
     }
+
+    TOKEN_PATTERN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)?")
 
     def __init__(self, weights: Optional[Dict[str, float]] = None):
         self.weights = weights or {
@@ -32,122 +55,132 @@ class ClinicalRelevanceReranker:
             "clinical_concept_match": 0.25,
             "modality_diversity": 0.15,
             "temporal_recency": 0.10,
-            "confidence_score": 0.10
+            "confidence_score": 0.10,
         }
+
+    def _tokenize_set(self, text: str) -> FrozenSet[str]:
+        raw_tokens = self.TOKEN_PATTERN.findall(text.lower())
+        expanded = set(raw_tokens)
+        for tok in raw_tokens:
+            if "-" in tok:
+                expanded.update(tok.split("-"))
+        return frozenset(expanded)
 
     def rerank(self, query: str, candidates: List[Dict[str, Any]], top_k: int = 10) -> List[Dict[str, Any]]:
         """
-        Calculates clinical relevance score for each candidate record and re-orders list.
+        Performs progressive clinical-relevance re-ranking over candidate records.
+        Each rank greedily selects the highest-scoring candidate while updating seen modalities
+        so top results naturally cover complementary modalities when relevance is comparable.
         """
-        if not candidates:
+        if not candidates or top_k <= 0:
             return []
 
-        query_lower = query.lower()
-        active_concepts = self._detect_query_concepts(query_lower)
+        query_tokens = self._tokenize_set(query)
+        active_concepts = self._detect_query_concepts_tokens(query_tokens)
+        w = self.weights
 
-        # Track modalities already seen to promote diversity
-        seen_modalities = set()
-        scored_candidates = []
-
+        pool: List[Dict[str, Any]] = []
         for candidate in candidates:
-            # 1. Base hybrid / dense similarity (normalized to [0, 1])
             base_sim = float(candidate.get("hybrid_score", candidate.get("dense_score", 0.5)))
-
-            # 2. Clinical concept alignment
+            base_sim = max(0.0, min(1.0, base_sim))
             concept_score = self._compute_concept_score(candidate, active_concepts)
-
-            # 3. Modality diversity bonus (boost records from complementary modalities)
-            modality = candidate.get("modality", "unknown")
-            if modality not in seen_modalities:
-                diversity_score = 1.0
-            else:
-                diversity_score = 0.5
-
-            # 4. Temporal recency score
             temporal_score = self._compute_recency_score(candidate.get("record_date"))
+            conf_score = max(0.0, min(1.0, float(candidate.get("confidence_score", 0.85))))
 
-            # 5. Transcription / document confidence
-            conf_score = float(candidate.get("confidence_score", 0.85))
-
-            # Composite weighted calculation
-            w = self.weights
-            clinical_score = (
-                w["dense_similarity"] * base_sim +
-                w["clinical_concept_match"] * concept_score +
-                w["modality_diversity"] * diversity_score +
-                w["temporal_recency"] * temporal_score +
-                w["confidence_score"] * conf_score
+            static_score = (
+                w["dense_similarity"] * base_sim
+                + w["clinical_concept_match"] * concept_score
+                + w["temporal_recency"] * temporal_score
+                + w["confidence_score"] * conf_score
             )
 
-            candidate_copy = candidate.copy()
-            candidate_copy["clinical_score"] = round(float(clinical_score), 4)
-            candidate_copy["clinical_breakdown"] = {
-                "base_similarity": round(base_sim, 3),
-                "concept_match": round(concept_score, 3),
-                "modality_diversity": round(diversity_score, 3),
-                "recency": round(temporal_score, 3),
-                "confidence": round(conf_score, 3)
+            pool.append(
+                {
+                    "candidate": candidate.copy(),
+                    "base_sim": base_sim,
+                    "concept_score": concept_score,
+                    "temporal_score": temporal_score,
+                    "conf_score": conf_score,
+                    "static_score": static_score,
+                }
+            )
+
+        selected: List[Dict[str, Any]] = []
+        seen_modality_counts: Dict[str, int] = {}
+        remaining = pool
+
+        limit = min(top_k, len(remaining))
+        for _ in range(limit):
+            best_idx = 0
+            best_total = -1.0
+            best_div = 0.0
+
+            for idx, entry in enumerate(remaining):
+                mod = entry["candidate"].get("modality", "unknown")
+                prior_count = seen_modality_counts.get(mod, 0)
+                diversity_score = 1.0 if prior_count == 0 else round(0.5 / prior_count, 4)
+                total_score = entry["static_score"] + w["modality_diversity"] * diversity_score
+                if total_score > best_total:
+                    best_total = total_score
+                    best_idx = idx
+                    best_div = diversity_score
+
+            chosen = remaining.pop(best_idx)
+            mod = chosen["candidate"].get("modality", "unknown")
+            seen_modality_counts[mod] = seen_modality_counts.get(mod, 0) + 1
+
+            doc = chosen["candidate"]
+            doc["clinical_score"] = round(float(best_total), 4)
+            doc["clinical_breakdown"] = {
+                "base_similarity": round(chosen["base_sim"], 3),
+                "concept_match": round(chosen["concept_score"], 3),
+                "modality_diversity": round(best_div, 3),
+                "recency": round(chosen["temporal_score"], 3),
+                "confidence": round(chosen["conf_score"], 3),
             }
-            scored_candidates.append(candidate_copy)
+            selected.append(doc)
 
-        # Sort primarily by clinical score descending
-        sorted_results = sorted(scored_candidates, key=lambda x: x["clinical_score"], reverse=True)
+        return selected
 
-        # Update seen modalities progressively to maintain diversity in final list
-        final_list = []
-        for item in sorted_results[:top_k]:
-            final_list.append(item)
-
-        return final_list
+    def _detect_query_concepts_tokens(self, query_tokens: FrozenSet[str]) -> List[str]:
+        """Identifies medical disease/organ categories via O(1) set intersection."""
+        return [name for name, terms in self.CONCEPT_CLUSTERS.items() if terms & query_tokens]
 
     def _detect_query_concepts(self, query: str) -> List[str]:
-        """Identifies medical disease/organ categories mentioned in query."""
-        detected = []
-        for cluster_name, terms in self.CONCEPT_CLUSTERS.items():
-            for term in terms:
-                if re.search(r'\b' + re.escape(term) + r'\b', query):
-                    detected.append(cluster_name)
-                    break
-        return detected
+        """Identifies medical disease/organ categories mentioned in query using word tokens."""
+        return self._detect_query_concepts_tokens(self._tokenize_set(query))
 
     def _compute_concept_score(self, candidate: Dict[str, Any], active_concepts: List[str]) -> float:
-        """Measures semantic alignment between active query concepts and candidate content."""
+        """Measures word-token-safe semantic alignment between query concepts and candidate text."""
         if not active_concepts:
-            return 0.7  # Neutral default if query has no specific disease domain
+            return 0.7
 
-        candidate_text = (
-            candidate.get("extracted_text", "") + " " +
-            candidate.get("clinical_summary", "") + " " +
-            candidate.get("category", "")
-        ).lower()
-
-        match_count = 0
-        total_clusters = len(active_concepts)
-
-        for concept in active_concepts:
-            terms = self.CONCEPT_CLUSTERS[concept]
-            for term in terms:
-                if term in candidate_text:
-                    match_count += 1
-                    break
-
-        return min(1.0, match_count / total_clusters)
+        candidate_text = " ".join(
+            [
+                str(candidate.get("extracted_text", "")),
+                str(candidate.get("full_text", "")),
+                str(candidate.get("clinical_summary", "")),
+                str(candidate.get("category", "")),
+            ]
+        )
+        cand_tokens = self._tokenize_set(candidate_text)
+        match_count = sum(1 for c in active_concepts if self.CONCEPT_CLUSTERS[c] & cand_tokens)
+        return min(1.0, match_count / len(active_concepts))
 
     def _compute_recency_score(self, date_str: Optional[str]) -> float:
-        """Assigns higher score to recent medical records (within past 1-2 years)."""
+        """Assigns higher score to recent medical records relative to current date."""
         if not date_str:
             return 0.8
         try:
             rec_date = datetime.datetime.strptime(date_str, "%Y-%m-%d").date()
-            today = datetime.date(2026, 11, 19)
-            diff_days = (today - rec_date).days
+            today = datetime.date.today()
+            diff_days = max(0, (today - rec_date).days)
             if diff_days <= 90:
                 return 1.0
             elif diff_days <= 365:
                 return 0.9
             elif diff_days <= 730:
                 return 0.75
-            else:
-                return 0.60
+            return 0.60
         except Exception:
             return 0.80

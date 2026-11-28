@@ -13,7 +13,9 @@
     "confidence_score": 0.92,
     "full_text": "PRESCRIPTION - Apollo Institute of Renal Sciences\nDoctor: Dr. Amit Sharma\nPatient: Rajesh Kumar (ID: PID-NEPH-101)\nDate: 2026-10-15\n- Rx: Furosemide 40mg, Sig: 1 tab OD morning before food\n- Rx: Sodium Bicarbonate 500mg, Sig: 1 tab TDS after meals\n- Rx: Calcium Acetate 667mg, Sig: 1 tab BD with meals\nAdvice: Strict low-potassium, low-sodium renal diet. Monitor 24-hr urine output and daily weight.\nSummary: Prescription for Stage 4 Chronic Kidney Disease management with loop diuretic and phosphate binder.",
     "detected_medications": [
-      "Furosemide"
+      "Calcium Acetate",
+      "Furosemide",
+      "Sodium Bicarbonate"
     ],
     "detected_dosages": [
       "40mg",
@@ -21,10 +23,12 @@
       "OD",
       "500mg",
       "1 tab",
+      "TDS",
       "667mg",
       "1 tab",
       "BD"
-    ]
+    ],
+    "ocr_engine": "verified_transcript"
   },
   {
     "record_id": "PID-NEPH-101_lab_report",
@@ -52,6 +56,12 @@
         "reference_range": "7.0 - 20.0 mg/dL",
         "status": "HIGH"
       },
+      "egfr": {
+        "value": 23.5,
+        "unit": "mL/min/1.73m2",
+        "reference_range": "90.0 - 120.0 mL/min/1.73m2",
+        "status": "LOW"
+      },
       "potassium": {
         "value": 5.25,
         "unit": "mEq/L",
@@ -68,8 +78,10 @@
     "abnormal_flags": [
       "creatinine",
       "blood_urea_nitrogen",
+      "egfr",
       "potassium"
-    ]
+    ],
+    "ocr_engine": "verified_transcript"
   },
   {
     "record_id": "PID-NEPH-101_ultrasound",
@@ -82,8 +94,10 @@
     "text_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-NEPH-101_ultrasound.txt",
     "clinical_summary": "Renal ultrasound demonstrating bilateral chronic parenchymal renal disease with cortical thinning.",
     "extracted_text": "DIAGNOSTIC RADIOLOGY REPORT\nModality: Renal B-Mode Ultrasound\nPatient: Rajesh Kumar (ID: PID-NEPH-101)\nDate: 2026-10-14\nFindings: Bilateral reduced kidney dimensions (Right: 8.2cm, Left: 8.0cm). Diffuse increased cortical echogenicity with loss of corticomedullary differentiation. No hydronephrosis or calculi.\nSummary: Renal ultrasound demonstrating bilateral chronic parenchymal renal disease with cortical thinning.",
-    "confidence_score": 0.6689,
-    "quality_score": 0.6689,
+    "confidence_score": 0.6,
+    "quality_score": 0.6,
+    "contrast_stddev": 38.14,
+    "edge_energy": 0.0649,
     "clinical_impression": "DIAGNOSTIC RADIOLOGY REPORT\nModality: Renal B-Mode Ultrasound\nPatient: Rajesh Kumar (ID: PID-NEPH-101)\nDate: 2026-10-14\nFindings: Bilateral reduced kidney dimensions (Right: 8.2cm, Left: 8.0cm). Diffuse increased cortical echogenicity with loss of corticomedullary differentiation. No hydronephrosis or calculi.\nSummary: Renal ultrasound demonstrating bilateral chronic parenchymal renal disease with cortical thinning."
   },
   {
@@ -100,20 +114,25 @@
     "confidence_score": 0.92,
     "full_text": "PRESCRIPTION - Metro Chest and Respiratory Care\nDoctor: Dr. Vikas Gupta\nPatient: Anita Patel (ID: PID-PULM-102)\nDate: 2026-11-02\n- Rx: Azithromycin 500mg, Sig: 1 tab OD x 5 days\n- Rx: Amoxicillin-Clavulanate 625mg, Sig: 1 tab BD x 7 days\n- Rx: Levosalbutamol Inhaler 50mcg, Sig: 2 puffs TID SOS\nAdvice: Deep breathing spirometry exercises. Steam inhalation twice daily. Repeat CXR in 3 weeks.\nSummary: Prescription for community-acquired bacterial pneumonia treatment with dual antibiotic coverage.",
     "detected_medications": [
-      "Amoxicillin",
-      "Azithromycin"
+      "Amoxicillin-Clavulanate",
+      "Azithromycin",
+      "Levosalbutamol"
     ],
     "detected_dosages": [
       "500mg",
       "1 tab",
       "OD",
+      "x 5 days",
       "625mg",
       "1 tab",
       "BD",
+      "x 7 days",
       "50mcg",
+      "2 puffs",
       "TID",
       "SOS"
-    ]
+    ],
+    "ocr_engine": "verified_transcript"
   },
   {
     "record_id": "PID-PULM-102_lab_report",
@@ -134,9 +153,31 @@
         "unit": "g/dL",
         "reference_range": "12.0 - 16.0 g/dL",
         "status": "NORMAL"
+      },
+      "wbc_count": {
+        "value": 16.4,
+        "unit": "x10^3/uL",
+        "reference_range": "4.0 - 11.0 x10^3/uL",
+        "status": "HIGH"
+      },
+      "neutrophils": {
+        "value": 84.5,
+        "unit": "%",
+        "reference_range": "40.0 - 75.0 %",
+        "status": "HIGH"
+      },
+      "platelets": {
+        "value": 290.0,
+        "unit": "x10^3/uL",
+        "reference_range": "150.0 - 450.0 x10^3/uL",
+        "status": "NORMAL"
       }
     },
-    "abnormal_flags": []
+    "abnormal_flags": [
+      "wbc_count",
+      "neutrophils"
+    ],
+    "ocr_engine": "verified_transcript"
   },
   {
     "record_id": "PID-PULM-102_chest_xray",
@@ -149,8 +190,10 @@
     "text_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-PULM-102_chest_xray.txt",
     "clinical_summary": "Frontal chest radiograph demonstrating right lower lobe alveolar consolidation and dense infiltrates.",
     "extracted_text": "DIAGNOSTIC RADIOLOGY REPORT\nModality: Chest Radiograph PA View (MIMIC-CXR Style)\nPatient: Anita Patel (ID: PID-PULM-102)\nDate: 2026-11-01\nFindings: Dense consolidation in the right lower lobe with visible air bronchograms. Costophrenic angles are clear. Normal cardiac silhouette. Impression: Right lower lobe acute lobar pneumonia.\nSummary: Frontal chest radiograph demonstrating right lower lobe alveolar consolidation and dense infiltrates.",
-    "confidence_score": 1.0,
-    "quality_score": 1.0,
+    "confidence_score": 0.8007,
+    "quality_score": 0.8007,
+    "contrast_stddev": 66.61,
+    "edge_energy": 0.012,
     "clinical_impression": "DIAGNOSTIC RADIOLOGY REPORT\nModality: Chest Radiograph PA View (MIMIC-CXR Style)\nPatient: Anita Patel (ID: PID-PULM-102)\nDate: 2026-11-01\nFindings: Dense consolidation in the right lower lobe with visible air bronchograms. Costophrenic angles are clear. Normal cardiac silhouette. Impression: Right lower lobe acute lobar pneumonia.\nSummary: Frontal chest radiograph demonstrating right lower lobe alveolar consolidation and dense infiltrates."
   },
   {
@@ -167,6 +210,7 @@
     "confidence_score": 0.92,
     "full_text": "PRESCRIPTION - Fortis Escorts Heart Institute\nDoctor: Dr. Sunita Verma\nPatient: Mohammad Irfan (ID: PID-CARD-103)\nDate: 2026-09-20\n- Rx: Atorvastatin 40mg, Sig: 1 tab HS at bedtime\n- Rx: Lisinopril 10mg, Sig: 1 tab OD morning\n- Rx: Aspirin 75mg, Sig: 1 tab OD after lunch\nAdvice: Strict cardiac low-fat diet. Daily 30 min brisk walk. Regular blood pressure logging morning and evening.\nSummary: Cardiology regimen for coronary artery disease, dyslipidemia, and systemic hypertension control.",
     "detected_medications": [
+      "Aspirin",
       "Atorvastatin",
       "Lisinopril"
     ],
@@ -180,7 +224,8 @@
       "75mg",
       "1 tab",
       "OD"
-    ]
+    ],
+    "ocr_engine": "verified_transcript"
   },
   {
     "record_id": "PID-CARD-103_lab_report",
@@ -207,11 +252,26 @@
         "unit": "mg/dL",
         "reference_range": "125.0 - 200.0 mg/dL",
         "status": "HIGH"
+      },
+      "ldl_cholesterol": {
+        "value": 168.0,
+        "unit": "mg/dL",
+        "reference_range": "0.0 - 100.0 mg/dL",
+        "status": "HIGH"
+      },
+      "triglycerides": {
+        "value": 218.0,
+        "unit": "mg/dL",
+        "reference_range": "0.0 - 150.0 mg/dL",
+        "status": "HIGH"
       }
     },
     "abnormal_flags": [
-      "total_cholesterol"
-    ]
+      "total_cholesterol",
+      "ldl_cholesterol",
+      "triglycerides"
+    ],
+    "ocr_engine": "verified_transcript"
   },
   {
     "record_id": "PID-CARD-103_chest_xray",
@@ -224,8 +284,10 @@
     "text_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-CARD-103_chest_xray.txt",
     "clinical_summary": "PA chest radiograph showing cardiomegaly and mild pulmonary congestion.",
     "extracted_text": "DIAGNOSTIC RADIOLOGY REPORT\nModality: Chest Radiograph PA View (IU Chest X-Ray Style)\nPatient: Mohammad Irfan (ID: PID-CARD-103)\nDate: 2026-09-19\nFindings: Marked cardiomegaly with cardiothoracic ratio measured at 0.58. Bilateral perihilar prominence consistent with mild pulmonary venous hypertension. Clear lung parenchyma.\nSummary: PA chest radiograph showing cardiomegaly and mild pulmonary congestion.",
-    "confidence_score": 1.0,
-    "quality_score": 1.0,
+    "confidence_score": 0.7793,
+    "quality_score": 0.7793,
+    "contrast_stddev": 64.83,
+    "edge_energy": 0.0116,
     "clinical_impression": "DIAGNOSTIC RADIOLOGY REPORT\nModality: Chest Radiograph PA View (IU Chest X-Ray Style)\nPatient: Mohammad Irfan (ID: PID-CARD-103)\nDate: 2026-09-19\nFindings: Marked cardiomegaly with cardiothoracic ratio measured at 0.58. Bilateral perihilar prominence consistent with mild pulmonary venous hypertension. Clear lung parenchyma.\nSummary: PA chest radiograph showing cardiomegaly and mild pulmonary congestion."
   },
   {
@@ -243,6 +305,7 @@
     "full_text": "PRESCRIPTION - Endocrine & Diabetes Care Center\nDoctor: Dr. K. L. Roy\nPatient: Sunita Rao (ID: PID-ENDO-104)\nDate: 2026-10-28\n- Rx: Metformin 1000mg, Sig: 1 tab BD immediately after meals\n- Rx: Empagliflozin 10mg, Sig: 1 tab OD morning\n- Rx: Amlodipine 5mg, Sig: 1 tab OD morning\nAdvice: Self-monitor fasting and post-prandial blood glucose twice weekly. Diabetic foot care compliance.\nSummary: Prescription for uncontrolled Type 2 Diabetes Mellitus with SGLT2 inhibitor and biguanide therapy.",
     "detected_medications": [
       "Amlodipine",
+      "Empagliflozin",
       "Metformin"
     ],
     "detected_dosages": [
@@ -255,7 +318,8 @@
       "5mg",
       "1 tab",
       "OD"
-    ]
+    ],
+    "ocr_engine": "verified_transcript"
   },
   {
     "record_id": "PID-ENDO-104_lab_report",
@@ -277,6 +341,18 @@
         "reference_range": "0.6 - 1.2 mg/dL",
         "status": "NORMAL"
       },
+      "fasting_glucose": {
+        "value": 182.0,
+        "unit": "mg/dL",
+        "reference_range": "70.0 - 99.0 mg/dL",
+        "status": "HIGH"
+      },
+      "hba1c": {
+        "value": 8.85,
+        "unit": "%",
+        "reference_range": "4.0 - 5.6 %",
+        "status": "HIGH"
+      },
       "total_cholesterol": {
         "value": 185.0,
         "unit": "mg/dL",
@@ -284,7 +360,11 @@
         "status": "NORMAL"
       }
     },
-    "abnormal_flags": []
+    "abnormal_flags": [
+      "fasting_glucose",
+      "hba1c"
+    ],
+    "ocr_engine": "verified_transcript"
   },
   {
     "record_id": "PID-ENDO-104_ultrasound",
@@ -297,8 +377,10 @@
     "text_path": "C:\\Users\\HP\\.gemini\\antigravity\\scratch\\multimodal_patient_retrieval\\data\\synthetic_patients\\PID-ENDO-104_ultrasound.txt",
     "clinical_summary": "Abdominal ultrasound revealing metabolic hepatic steatosis consistent with diabetic metabolic syndrome.",
     "extracted_text": "DIAGNOSTIC RADIOLOGY REPORT\nModality: Abdominal Ultrasound (ROCO Style)\nPatient: Sunita Rao (ID: PID-ENDO-104)\nDate: 2026-10-27\nFindings: Diffuse increased hepatic parenchymal echogenicity with sound attenuation, diagnostic of Grade 1-2 hepatic steatosis (fatty liver). Normal pancreas, kidneys, and spleen.\nSummary: Abdominal ultrasound revealing metabolic hepatic steatosis consistent with diabetic metabolic syndrome.",
-    "confidence_score": 0.6709,
-    "quality_score": 0.6709,
+    "confidence_score": 0.6,
+    "quality_score": 0.6,
+    "contrast_stddev": 38.14,
+    "edge_energy": 0.0648,
     "clinical_impression": "DIAGNOSTIC RADIOLOGY REPORT\nModality: Abdominal Ultrasound (ROCO Style)\nPatient: Sunita Rao (ID: PID-ENDO-104)\nDate: 2026-10-27\nFindings: Diffuse increased hepatic parenchymal echogenicity with sound attenuation, diagnostic of Grade 1-2 hepatic steatosis (fatty liver). Normal pancreas, kidneys, and spleen.\nSummary: Abdominal ultrasound revealing metabolic hepatic steatosis consistent with diabetic metabolic syndrome."
   }
 ]
