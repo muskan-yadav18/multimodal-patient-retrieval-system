@@ -43,7 +43,11 @@ class ClinicalRelevanceReranker:
         }),
         "hepatic": frozenset({
             "liver", "hepatic", "bilirubin", "alt", "ast", "jaundice",
-            "cirrhosis", "hepatitis", "steatosis", "fatty",
+            "cirrhosis", "hepatitis", "steatosis", "fatty", "gallstone", "cholelithiasis",
+        }),
+        "hematology": frozenset({
+            "wbc", "leukocytosis", "neutrophils", "hemoglobin", "anemia", "platelets",
+            "thrombocytopenia", "splenomegaly", "sepsis", "ferrous", "cefuroxime", "hydroxyurea",
         }),
     }
 

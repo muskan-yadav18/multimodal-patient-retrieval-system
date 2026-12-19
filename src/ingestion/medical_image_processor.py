@@ -138,3 +138,85 @@ class MedicalImageProcessor:
             "clinical_impression": impression_text,
             "normalized_tensor_shape": list(norm_tensor.shape),
         }
+
+    @staticmethod
+    def extract_rich_visual_features(image_input: Any) -> np.ndarray:
+        """
+        Extracts a 288-dim pure-pixel diagnostic visual representation (zero text leakage):
+        - 8x8 spatial mean & 8x8 local std after CLAHE (128 dims)
+        - 4x4x4 gradient orientation energy histogram (64 dims)
+        - Multi-scale spatial intensity histograms (global 32 + 4 quadrants x 12 = 80 dims)
+        - Anatomical symmetry, radial center-surround & texture roughness descriptors (16 dims)
+        """
+        if isinstance(image_input, (str, Path)):
+            img = Image.open(image_input).convert("L")
+        else:
+            img = image_input.convert("L")
+
+        arr64 = np.array(img.resize((64, 64), Image.Resampling.BILINEAR), dtype=np.uint8)
+        clahe64 = apply_clahe_grayscale(arr64, tile_grid=(4, 4), clip_limit=3.0).astype(np.float32) / 255.0
+
+        # 1. 8x8 spatial mean + 8x8 local std (128 dims)
+        blocks = clahe64.reshape(8, 8, 8, 8)
+        spatial_mean = blocks.mean(axis=(1, 3)).reshape(-1)
+        spatial_std = blocks.std(axis=(1, 3)).reshape(-1)
+
+        # 2. 4x4x4 oriented gradient energy (64 dims)
+        gx = np.diff(clahe64, axis=1, prepend=clahe64[:, :1])
+        gy = np.diff(clahe64, axis=0, prepend=clahe64[:1, :])
+        mag = np.sqrt(gx ** 2 + gy ** 2)
+        ang = np.mod(np.arctan2(gy, gx), np.pi)  # unsigned [0, pi)
+        ori_bins = np.clip((ang / np.pi * 4.0).astype(np.int32), 0, 3)
+        hog_feats = np.zeros((4, 4, 4), dtype=np.float32)
+        for r in range(4):
+            for c in range(4):
+                patch_m = mag[r * 16:(r + 1) * 16, c * 16:(c + 1) * 16]
+                patch_o = ori_bins[r * 16:(r + 1) * 16, c * 16:(c + 1) * 16]
+                for b in range(4):
+                    hog_feats[r, c, b] = float(patch_m[patch_o == b].mean()) if np.any(patch_o == b) else 0.0
+        hog_flat = hog_feats.reshape(-1)
+
+        # 3. Global 32-bin + 4-quadrant 12-bin histograms (80 dims)
+        g_hist, _ = np.histogram(clahe64, bins=32, range=(0.0, 1.0))
+        g_hist = g_hist.astype(np.float32) / float(clahe64.size)
+        q_hists = []
+        for q in (clahe64[:32, :32], clahe64[:32, 32:], clahe64[32:, :32], clahe64[32:, 32:]):
+            qh, _ = np.histogram(q, bins=12, range=(0.0, 1.0))
+            q_hists.append(qh.astype(np.float32) / float(q.size))
+        hist_feats = np.concatenate([g_hist] + q_hists, axis=0)
+
+        # 4. Anatomical morphology, symmetry, radial & speckle descriptors (16 dims)
+        left_half = clahe64[:, :32]
+        right_half = clahe64[:, 32:]
+        top_half = clahe64[:32, :]
+        bot_half = clahe64[32:, :]
+        center_box = clahe64[16:48, 16:48]
+        periphery = np.concatenate([clahe64[:16, :].ravel(), clahe64[48:, :].ravel()])
+        lower_corners = np.concatenate([clahe64[46:, :16].ravel(), clahe64[46:, 48:].ravel()])
+        mid_cardiac = clahe64[22:48, 22:44]
+
+        # Local speckle / Laplacian roughness
+        lap = np.abs(4.0 * clahe64[1:-1, 1:-1] - clahe64[:-2, 1:-1] - clahe64[2:, 1:-1] - clahe64[1:-1, :-2] - clahe64[1:-1, 2:])
+        lr_diff = float(np.mean(np.abs(left_half - np.fliplr(right_half))))
+        tb_diff = float(np.mean(np.abs(top_half - bot_half)))
+
+        morph_feats = np.array([
+            float(np.mean(clahe64)),
+            float(np.std(clahe64)),
+            float(np.mean(center_box)),
+            float(np.std(center_box)),
+            float(np.mean(periphery)),
+            float(np.mean(lower_corners)),
+            float(np.mean(mid_cardiac)),
+            float(np.mean(left_half) - np.mean(right_half)),
+            float(np.mean(top_half) - np.mean(bot_half)),
+            lr_diff,
+            tb_diff,
+            float(np.mean(lap)),
+            float(np.std(lap)),
+            float(np.mean(clahe64 > 0.72)),
+            float(np.mean(clahe64 < 0.22)),
+            float(np.mean(mag)),
+        ], dtype=np.float32)
+
+        return np.concatenate([spatial_mean, spatial_std, hog_flat, hist_feats, morph_feats], axis=0).astype(np.float32)

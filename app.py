@@ -335,7 +335,46 @@ def main():
 
     # ---- TAB 4: BENCHMARKS & ABLATIONS ----
     with tab_bench:
-        st.subheader("Ablation Evaluation Matrix & Query Latency")
+        st.subheader("1. Expanded 180-Record Scientific Benchmark (5 Seeds, Symmetric InfoNCE)")
+        sci_file = DOCS_DIR / "scientific_benchmark_results.json"
+        if sci_file.exists():
+            with open(sci_file, "r", encoding="utf-8") as f:
+                sci_data = json.load(f)
+            main_res = sci_data.get("main_test_results_5_seeds", {})
+            if main_res:
+                sci_rows = []
+                for cfg, metrics in main_res.items():
+                    sci_rows.append({
+                        "Configuration": cfg,
+                        "P@1": metrics["P@1"]["mean"],
+                        "P@3": metrics["P@3"]["mean"],
+                        "R@5": metrics["R@5"]["mean"],
+                        "MRR": metrics["MRR"]["mean"],
+                        "MAP (Mean)": metrics["MAP"]["mean"],
+                        "MAP (Std)": metrics["MAP"]["std"],
+                        "NDCG@5": metrics["NDCG@5"]["mean"],
+                        "Modality Div@3": metrics["Modality_Diversity@3"]["mean"],
+                    })
+                st.dataframe(pd.DataFrame(sci_rows), width="stretch", hide_index=True)
+
+            cm_res = sci_data.get("cross_modal_pure_pixel_retrieval_5_seeds", {})
+            if cm_res:
+                st.markdown("**Zero-Caption Pure-Pixel Multimodal Alignment (24 Unseen Test Patients × 5 Seeds)**")
+                cm_rows = []
+                for enc_name, dirs in cm_res.items():
+                    for d_name, vals in dirs.items():
+                        cm_rows.append({
+                            "Encoder": enc_name,
+                            "Direction": d_name.replace("_", " "),
+                            "R@1": vals["R@1"]["mean"],
+                            "R@3": vals["R@3"]["mean"],
+                            "R@5": vals["R@5"]["mean"],
+                            "MRR": vals["MRR"]["mean"],
+                        })
+                st.dataframe(pd.DataFrame(cm_rows), width="stretch", hide_index=True)
+
+        st.divider()
+        st.subheader("2. Interactive Prototype Live Ablation Benchmark (12-Record Walkthrough)")
         bench_file = DOCS_DIR / "benchmark_evaluation_results.json"
 
         if st.button("Run Live Ablation Benchmark Suite"):

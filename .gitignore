@@ -24,6 +24,7 @@ htmlcov/
 *.log
 # ---- Data / binary artefacts --------------------------------
 data/synthetic_patients/*.png
+data/benchmark_cohort/
 *.docx
 *.pdf
 *.pptx

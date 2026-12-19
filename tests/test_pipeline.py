@@ -5,17 +5,23 @@ hybrid RRF fusion, progressive clinical re-ranking, unified search, and Streamli
 """
 
 import py_compile
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 import numpy as np
 from PIL import Image
 
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
 from src.config import PROJECT_ROOT, SYNTHETIC_DATA_DIR, EMBEDDING_DIM
 from src.ingestion.ocr_handwritten import HandwrittenPrescriptionExtractor
 from src.ingestion.ocr_scanned_reports import ScannedLabReportExtractor
 from src.ingestion.medical_image_processor import MedicalImageProcessor, apply_clahe_grayscale
 from src.embeddings.biomed_clip_encoder import MultimodalBiomedCLIPEncoder
+from src.embeddings.contrastive_aligner import CrossModalContrastiveEncoder
 from src.indexing.faiss_index import FAISSIndexManager
 from src.indexing.keyword_index import BM25KeywordIndex
 from src.retrieval.clinical_reranker import ClinicalRelevanceReranker
@@ -57,6 +63,14 @@ class TestMultimodalPipeline(unittest.TestCase):
         self.assertIn("fasting_glucose", endo["abnormal_flags"])
         self.assertIn("hba1c", endo["abnormal_flags"])
 
+        extended = extractor._extract_biochemical_values(
+            "ALT (SGPT): 114 U/L | AST (SGOT): 356 U/L | Total Bilirubin: 3.9 mg/dL | "
+            "Uric Acid: 8.6 mg/dL | TSH: 14.8 mIU/L | Troponin I: 0.92 ng/mL"
+        )
+        for key in ("alt", "ast", "bilirubin", "uric_acid", "tsh", "troponin_i"):
+            self.assertIn(key, extended)
+            self.assertEqual(extended[key]["status"], "HIGH")
+
     def test_medical_image_clahe_and_processor(self):
         sample = np.linspace(40, 180, 64 * 64, dtype=np.uint8).reshape(64, 64)
         clahe_out = apply_clahe_grayscale(sample)
@@ -67,6 +81,38 @@ class TestMultimodalPipeline(unittest.TestCase):
         res = proc.process(str(SYNTHETIC_DATA_DIR / "PID-PULM-102_chest_xray.png"))
         self.assertEqual(res["normalized_tensor_shape"], [224, 224, 3])
         self.assertGreaterEqual(res["quality_score"], 0.6)
+
+        rich_feats = MedicalImageProcessor.extract_rich_visual_features(
+            str(SYNTHETIC_DATA_DIR / "PID-PULM-102_chest_xray.png")
+        )
+        self.assertEqual(rich_feats.shape, (288,))
+        self.assertTrue(np.all(np.isfinite(rich_feats)))
+
+    def test_contrastive_cross_modal_encoder_fit_and_pure_pixel_encode(self):
+        from src.datasets.expanded_cohort_generator import BENCHMARK_COHORT_DIR
+        import json
+
+        manifest_file = BENCHMARK_COHORT_DIR / "expanded_cohort_manifest.json"
+        if not manifest_file.exists():
+            from src.datasets.expanded_cohort_generator import generate_expanded_benchmark_cohort
+            manifest = generate_expanded_benchmark_cohort(seed=42)
+        else:
+            manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+
+        train_recs = [r for r in manifest["records"] if r["split"] == "train"]
+        test_img = next(r for r in manifest["records"] if r["split"] == "test" and r["modality"] == "diagnostic_image")
+
+        enc = CrossModalContrastiveEncoder(embedding_dim=EMBEDDING_DIM, seed=42)
+        summary = enc.fit(train_recs, epochs=30)
+        self.assertTrue(enc.is_trained)
+        self.assertLess(summary["final_loss"], summary["initial_loss"])
+
+        t_vec = enc.encode_text(["elevated creatinine furosemide renal ultrasound"])
+        i_vec = enc.encode_image([test_img["file_path"]], alpha_vis=1.0)
+        self.assertEqual(t_vec.shape, (1, EMBEDDING_DIM))
+        self.assertEqual(i_vec.shape, (1, EMBEDDING_DIM))
+        self.assertAlmostEqual(float(np.linalg.norm(t_vec[0])), 1.0, places=4)
+        self.assertAlmostEqual(float(np.linalg.norm(i_vec[0])), 1.0, places=4)
 
     def test_biomed_clip_encoder_normalization_and_visual_features(self):
         enc = MultimodalBiomedCLIPEncoder(embedding_dim=EMBEDDING_DIM, use_hf=False)

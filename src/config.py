@@ -40,18 +40,18 @@ FAISS_INDEX_FILE = INDEX_DIR / "patient_records_faiss.index"
 METADATA_STORE_FILE = INDEX_DIR / "patient_records_metadata.json"
 BM25_STORE_FILE = INDEX_DIR / "patient_records_bm25.pkl"
 
-# Hybrid Retrieval Parameters
+# Hybrid Retrieval Parameters (validation-tuned on 180-record cohort)
 DEFAULT_TOP_K = 10
-HYBRID_ALPHA = 0.65  # Weight for dense retrieval (1 - HYBRID_ALPHA for BM25)
-RRF_K = 60          # Reciprocal Rank Fusion constant
+HYBRID_ALPHA = 0.35  # Weight for dense retrieval (1 - HYBRID_ALPHA for BM25)
+RRF_K = 40           # Reciprocal Rank Fusion constant
 
-# Clinical Re-ranking Weights
+# Clinical Re-ranking Weights (validation-tuned preset)
 CLINICAL_WEIGHTS = {
-    "dense_similarity": 0.40,
-    "clinical_concept_match": 0.25,
-    "modality_diversity": 0.15,
-    "temporal_recency": 0.10,
-    "confidence_score": 0.10
+    "dense_similarity": 0.60,
+    "clinical_concept_match": 0.08,
+    "modality_diversity": 0.22,
+    "temporal_recency": 0.05,
+    "confidence_score": 0.05,
 }
 
 # Modality Categories

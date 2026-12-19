@@ -107,6 +107,36 @@ class ScannedLabReportExtractor:
             "normal_range": (0.0, 150.0),
             "unit": "mg/dL",
         },
+        "alt": {
+            "regex": r"(?:\balt\b(?:\s*\(sgpt\))?|\bsgpt\b)(?:\s*\([^)]*\))?\s*[:=\-]?\s*([0-9]+(?:\.[0-9]+)?)\s*(u/l)?",
+            "normal_range": (7.0, 56.0),
+            "unit": "U/L",
+        },
+        "ast": {
+            "regex": r"(?:\bast\b(?:\s*\(sgot\))?|\bsgot\b)(?:\s*\([^)]*\))?\s*[:=\-]?\s*([0-9]+(?:\.[0-9]+)?)\s*(u/l)?",
+            "normal_range": (10.0, 40.0),
+            "unit": "U/L",
+        },
+        "bilirubin": {
+            "regex": r"(?:total\s+)?bilirubin(?:\s*\([^)]*\))?\s*[:=\-]?\s*([0-9]+(?:\.[0-9]+)?)\s*(mg/dl)?",
+            "normal_range": (0.2, 1.2),
+            "unit": "mg/dL",
+        },
+        "uric_acid": {
+            "regex": r"uric\s+acid(?:\s*\([^)]*\))?\s*[:=\-]?\s*([0-9]+(?:\.[0-9]+)?)\s*(mg/dl)?",
+            "normal_range": (3.5, 7.2),
+            "unit": "mg/dL",
+        },
+        "tsh": {
+            "regex": r"(?:\btsh\b|thyroid\s+stimulating\s+hormone)(?:\s*\([^)]*\))?\s*[:=\-]?\s*([0-9]+(?:\.[0-9]+)?)\s*(miu/l|uiu/ml)?",
+            "normal_range": (0.4, 4.2),
+            "unit": "mIU/L",
+        },
+        "troponin_i": {
+            "regex": r"troponin(?:\s*[- ]?i)?(?:\s*\([^)]*\))?\s*[:=\-]?\s*([0-9]+(?:\.[0-9]+)?)\s*(ng/ml)?",
+            "normal_range": (0.0, 0.04),
+            "unit": "ng/mL",
+        },
     }
 
     def __init__(self, use_tesseract: bool = True):
