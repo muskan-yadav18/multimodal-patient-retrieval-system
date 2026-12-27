@@ -7,17 +7,18 @@
     "cuda_available": false
   },
   "dataset_summary": {
-    "total_patients": 60,
-    "total_records": 180,
-    "specialties": 6,
-    "phenotypes": 24,
+    "total_patients": 192,
+    "total_records": 576,
+    "specialties": 12,
+    "phenotypes": 48,
     "splits": {
-      "train": 72,
-      "val": 36,
-      "test": 72
+      "train": 288,
+      "val": 144,
+      "test": 144
     },
-    "val_queries": 18,
-    "test_queries_per_seed": 60,
+    "val_queries": 72,
+    "test_queries_per_seed": 144,
+    "total_test_query_evaluations": 720,
     "seeds": [
       42,
       101,
@@ -29,15 +30,15 @@
   "contrastive_training_primary": {
     "seed": 42,
     "epochs": 160,
-    "train_cross_modal_pairs": 24,
-    "train_text_pairs": 72,
-    "initial_loss": 2.8499,
-    "final_loss": 0.0065,
-    "train_wall_ms": 5156.0
+    "train_cross_modal_pairs": 96,
+    "train_text_pairs": 288,
+    "initial_loss": 4.142,
+    "final_loss": 0.3705,
+    "train_wall_ms": 25373.1
   },
   "validation_selected_config": {
     "alpha": 0.35,
-    "rrf_k": 40,
+    "rrf_k": 20,
     "weights_preset": "Val-Tuned Balanced (0.60/0.08/0.22/0.05/0.05)",
     "weights": {
       "dense_similarity": 0.6,
@@ -51,86 +52,86 @@
     {
       "alpha": 0.35,
       "rrf_k": 20,
-      "val_MAP": 0.7437,
-      "val_NDCG@5": 0.7764,
-      "val_Div@3": 0.8704
+      "val_MAP": 0.8338,
+      "val_NDCG@5": 0.866,
+      "val_Div@3": 0.8102
     },
     {
       "alpha": 0.35,
       "rrf_k": 40,
-      "val_MAP": 0.7509,
-      "val_NDCG@5": 0.7913,
-      "val_Div@3": 0.8704
+      "val_MAP": 0.8325,
+      "val_NDCG@5": 0.8631,
+      "val_Div@3": 0.8102
     },
     {
       "alpha": 0.35,
       "rrf_k": 60,
-      "val_MAP": 0.7509,
-      "val_NDCG@5": 0.7913,
-      "val_Div@3": 0.8519
+      "val_MAP": 0.8303,
+      "val_NDCG@5": 0.8681,
+      "val_Div@3": 0.8148
     },
     {
       "alpha": 0.45,
       "rrf_k": 20,
-      "val_MAP": 0.74,
-      "val_NDCG@5": 0.7764,
-      "val_Div@3": 0.8704
+      "val_MAP": 0.8326,
+      "val_NDCG@5": 0.8647,
+      "val_Div@3": 0.8194
     },
     {
       "alpha": 0.45,
       "rrf_k": 40,
-      "val_MAP": 0.7507,
-      "val_NDCG@5": 0.7913,
-      "val_Div@3": 0.8704
+      "val_MAP": 0.8287,
+      "val_NDCG@5": 0.8598,
+      "val_Div@3": 0.8194
     },
     {
       "alpha": 0.45,
       "rrf_k": 60,
-      "val_MAP": 0.7398,
-      "val_NDCG@5": 0.7737,
-      "val_Div@3": 0.8519
+      "val_MAP": 0.8269,
+      "val_NDCG@5": 0.862,
+      "val_Div@3": 0.8287
     },
     {
       "alpha": 0.55,
       "rrf_k": 20,
-      "val_MAP": 0.74,
-      "val_NDCG@5": 0.7764,
-      "val_Div@3": 0.8519
+      "val_MAP": 0.8255,
+      "val_NDCG@5": 0.8535,
+      "val_Div@3": 0.8148
     },
     {
       "alpha": 0.55,
       "rrf_k": 40,
-      "val_MAP": 0.7377,
-      "val_NDCG@5": 0.7869,
-      "val_Div@3": 0.8704
+      "val_MAP": 0.8226,
+      "val_NDCG@5": 0.8524,
+      "val_Div@3": 0.8287
     },
     {
       "alpha": 0.55,
       "rrf_k": 60,
-      "val_MAP": 0.7359,
-      "val_NDCG@5": 0.7737,
-      "val_Div@3": 0.8519
+      "val_MAP": 0.8157,
+      "val_NDCG@5": 0.8538,
+      "val_Div@3": 0.8333
     },
     {
       "alpha": 0.65,
       "rrf_k": 20,
-      "val_MAP": 0.7307,
-      "val_NDCG@5": 0.7719,
-      "val_Div@3": 0.8519
+      "val_MAP": 0.8223,
+      "val_NDCG@5": 0.8469,
+      "val_Div@3": 0.8287
     },
     {
       "alpha": 0.65,
       "rrf_k": 40,
-      "val_MAP": 0.7238,
-      "val_NDCG@5": 0.7803,
-      "val_Div@3": 0.8519
+      "val_MAP": 0.8063,
+      "val_NDCG@5": 0.8386,
+      "val_Div@3": 0.8333
     },
     {
       "alpha": 0.65,
       "rrf_k": 60,
-      "val_MAP": 0.6884,
-      "val_NDCG@5": 0.7331,
-      "val_Div@3": 0.8519
+      "val_MAP": 0.8013,
+      "val_NDCG@5": 0.8364,
+      "val_Div@3": 0.838
     }
   ],
   "validation_weight_sweep": [
@@ -143,9 +144,9 @@
         "temporal_recency": 0.1,
         "confidence_score": 0.1
       },
-      "val_MAP": 0.7509,
-      "val_NDCG@5": 0.7913,
-      "val_Div@3": 0.8704
+      "val_MAP": 0.8338,
+      "val_NDCG@5": 0.866,
+      "val_Div@3": 0.8102
     },
     {
       "preset": "Val-Tuned Balanced (0.60/0.08/0.22/0.05/0.05)",
@@ -156,9 +157,9 @@
         "temporal_recency": 0.05,
         "confidence_score": 0.05
       },
-      "val_MAP": 0.8525,
-      "val_NDCG@5": 0.8894,
-      "val_Div@3": 0.8704
+      "val_MAP": 0.9153,
+      "val_NDCG@5": 0.9386,
+      "val_Div@3": 0.8519
     },
     {
       "preset": "Similarity-Heavy (0.72/0.05/0.15/0.04/0.04)",
@@ -169,874 +170,1127 @@
         "temporal_recency": 0.04,
         "confidence_score": 0.04
       },
-      "val_MAP": 0.8272,
-      "val_NDCG@5": 0.8587,
-      "val_Div@3": 0.7778
+      "val_MAP": 0.8996,
+      "val_NDCG@5": 0.9221,
+      "val_Div@3": 0.8056
     }
   ],
   "main_test_results_5_seeds": {
     "Heuristic Dense Baseline (No Training)": {
       "P@1": {
-        "mean": 0.52,
-        "std": 0.034
+        "mean": 0.4583,
+        "std": 0.0278
       },
       "P@3": {
-        "mean": 0.3211,
-        "std": 0.0089
-      },
-      "R@3": {
-        "mean": 0.3733,
-        "std": 0.0085
-      },
-      "R@5": {
-        "mean": 0.4878,
-        "std": 0.01
-      },
-      "MRR": {
-        "mean": 0.6549,
-        "std": 0.0207
-      },
-      "MAP": {
-        "mean": 0.382,
-        "std": 0.0081
-      },
-      "NDCG@5": {
-        "mean": 0.4595,
-        "std": 0.0055
-      },
-      "Modality_Diversity@3": {
-        "mean": 0.5,
-        "std": 0.0176
-      },
-      "MAP_95CI": [
-        0.3537,
-        0.4099
-      ],
-      "NDCG5_95CI": [
-        0.4268,
-        0.491
-      ],
-      "Div3_95CI": [
-        0.48,
-        0.52
-      ],
-      "wilcoxon_p_vs_proposed_MAP": 1.35e-41,
-      "wilcoxon_p_vs_proposed_Div3": 1.36e-42
-    },
-    "TF-IDF Baseline": {
-      "P@1": {
-        "mean": 0.8033,
-        "std": 0.0194
-      },
-      "P@3": {
-        "mean": 0.5167,
-        "std": 0.0169
-      },
-      "R@3": {
-        "mean": 0.5906,
-        "std": 0.0201
-      },
-      "R@5": {
-        "mean": 0.74,
-        "std": 0.0132
-      },
-      "MRR": {
-        "mean": 0.8711,
-        "std": 0.0173
-      },
-      "MAP": {
-        "mean": 0.653,
-        "std": 0.0126
-      },
-      "NDCG@5": {
-        "mean": 0.72,
-        "std": 0.0137
-      },
-      "Modality_Diversity@3": {
-        "mean": 0.6622,
-        "std": 0.0108
-      },
-      "MAP_95CI": [
-        0.6161,
-        0.6853
-      ],
-      "NDCG5_95CI": [
-        0.6868,
-        0.7495
-      ],
-      "Div3_95CI": [
-        0.6389,
-        0.6844
-      ],
-      "wilcoxon_p_vs_proposed_MAP": 1.09e-14,
-      "wilcoxon_p_vs_proposed_Div3": 1.24e-29
-    },
-    "Sparse Only (BM25)": {
-      "P@1": {
-        "mean": 0.87,
-        "std": 0.0125
-      },
-      "P@3": {
-        "mean": 0.5356,
-        "std": 0.0103
-      },
-      "R@3": {
-        "mean": 0.6117,
-        "std": 0.0122
-      },
-      "R@5": {
-        "mean": 0.7383,
-        "std": 0.0121
-      },
-      "MRR": {
-        "mean": 0.9178,
-        "std": 0.0069
-      },
-      "MAP": {
-        "mean": 0.6747,
-        "std": 0.0057
-      },
-      "NDCG@5": {
-        "mean": 0.7386,
-        "std": 0.0068
-      },
-      "Modality_Diversity@3": {
-        "mean": 0.6244,
-        "std": 0.009
-      },
-      "MAP_95CI": [
-        0.6438,
-        0.7046
-      ],
-      "NDCG5_95CI": [
-        0.7087,
-        0.7646
-      ],
-      "Div3_95CI": [
-        0.6011,
-        0.6478
-      ],
-      "wilcoxon_p_vs_proposed_MAP": 1.85e-12,
-      "wilcoxon_p_vs_proposed_Div3": 7.58e-34
-    },
-    "Contrastive Dense (Pure-Pixel Images)": {
-      "P@1": {
-        "mean": 0.57,
-        "std": 0.0531
-      },
-      "P@3": {
-        "mean": 0.42,
-        "std": 0.0232
-      },
-      "R@3": {
-        "mean": 0.4517,
-        "std": 0.0232
-      },
-      "R@5": {
-        "mean": 0.55,
-        "std": 0.028
-      },
-      "MRR": {
-        "mean": 0.6874,
-        "std": 0.0375
-      },
-      "MAP": {
-        "mean": 0.4808,
-        "std": 0.0257
-      },
-      "NDCG@5": {
-        "mean": 0.532,
-        "std": 0.0291
-      },
-      "Modality_Diversity@3": {
-        "mean": 0.6033,
-        "std": 0.0201
-      },
-      "MAP_95CI": [
-        0.4437,
-        0.5157
-      ],
-      "NDCG5_95CI": [
-        0.4926,
-        0.5681
-      ],
-      "Div3_95CI": [
-        0.5789,
-        0.6267
-      ],
-      "wilcoxon_p_vs_proposed_MAP": 4.06e-36,
-      "wilcoxon_p_vs_proposed_Div3": 2.46e-31
-    },
-    "Contrastive Dense (Multimodal Img+Text)": {
-      "P@1": {
-        "mean": 0.5733,
-        "std": 0.0611
-      },
-      "P@3": {
-        "mean": 0.3711,
-        "std": 0.0247
-      },
-      "R@3": {
-        "mean": 0.3989,
-        "std": 0.0276
-      },
-      "R@5": {
-        "mean": 0.4739,
-        "std": 0.0181
-      },
-      "MRR": {
-        "mean": 0.6873,
-        "std": 0.0425
-      },
-      "MAP": {
-        "mean": 0.407,
-        "std": 0.0264
-      },
-      "NDCG@5": {
-        "mean": 0.4777,
-        "std": 0.0286
-      },
-      "Modality_Diversity@3": {
-        "mean": 0.4867,
-        "std": 0.0109
-      },
-      "MAP_95CI": [
-        0.3731,
-        0.4403
-      ],
-      "NDCG5_95CI": [
-        0.4425,
-        0.5123
-      ],
-      "Div3_95CI": [
-        0.4633,
-        0.5089
-      ],
-      "wilcoxon_p_vs_proposed_MAP": 1.34e-40,
-      "wilcoxon_p_vs_proposed_Div3": 1.32e-39
-    },
-    "Hybrid Fusion (Dense Pure-Pixel + BM25)": {
-      "P@1": {
-        "mean": 0.73,
-        "std": 0.0414
-      },
-      "P@3": {
-        "mean": 0.4978,
-        "std": 0.0134
-      },
-      "R@3": {
-        "mean": 0.5433,
-        "std": 0.0148
-      },
-      "R@5": {
-        "mean": 0.6856,
-        "std": 0.0231
-      },
-      "MRR": {
-        "mean": 0.8242,
-        "std": 0.0259
-      },
-      "MAP": {
-        "mean": 0.5963,
-        "std": 0.0149
-      },
-      "NDCG@5": {
-        "mean": 0.6623,
-        "std": 0.0173
-      },
-      "Modality_Diversity@3": {
-        "mean": 0.6044,
-        "std": 0.0119
-      },
-      "MAP_95CI": [
-        0.5639,
-        0.6272
-      ],
-      "NDCG5_95CI": [
-        0.6306,
-        0.6904
-      ],
-      "Div3_95CI": [
-        0.5789,
-        0.6311
-      ],
-      "wilcoxon_p_vs_proposed_MAP": 6.87e-34,
-      "wilcoxon_p_vs_proposed_Div3": 5e-34
-    },
-    "Proposed Full Pipeline (Pure-Pixel + Rerank)": {
-      "P@1": {
-        "mean": 0.8567,
-        "std": 0.0226
-      },
-      "P@3": {
-        "mean": 0.65,
+        "mean": 0.2417,
         "std": 0.0093
       },
       "R@3": {
-        "mean": 0.7261,
-        "std": 0.0113
+        "mean": 0.2801,
+        "std": 0.0115
       },
       "R@5": {
-        "mean": 0.8178,
-        "std": 0.0152
+        "mean": 0.3389,
+        "std": 0.0109
       },
       "MRR": {
-        "mean": 0.915,
-        "std": 0.0135
+        "mean": 0.5622,
+        "std": 0.0167
       },
       "MAP": {
-        "mean": 0.7632,
-        "std": 0.0083
+        "mean": 0.2846,
+        "std": 0.0084
       },
       "NDCG@5": {
-        "mean": 0.8049,
-        "std": 0.0095
+        "mean": 0.3483,
+        "std": 0.011
       },
       "Modality_Diversity@3": {
-        "mean": 0.85,
-        "std": 0.005
+        "mean": 0.4407,
+        "std": 0.007
       },
       "MAP_95CI": [
-        0.7352,
-        0.7894
+        0.2672,
+        0.3018
       ],
       "NDCG5_95CI": [
-        0.7778,
-        0.8288
+        0.3279,
+        0.3684
       ],
       "Div3_95CI": [
-        0.83,
-        0.8711
-      ]
+        0.4292,
+        0.4542
+      ],
+      "wilcoxon_p_vs_proposed_MAP": 2.23e-103,
+      "wilcoxon_p_vs_proposed_Div3": 8.29e-106
+    },
+    "TF-IDF Baseline": {
+      "P@1": {
+        "mean": 0.8639,
+        "std": 0.0056
+      },
+      "P@3": {
+        "mean": 0.5912,
+        "std": 0.0176
+      },
+      "R@3": {
+        "mean": 0.6662,
+        "std": 0.021
+      },
+      "R@5": {
+        "mean": 0.7394,
+        "std": 0.0121
+      },
+      "MRR": {
+        "mean": 0.8988,
+        "std": 0.0034
+      },
+      "MAP": {
+        "mean": 0.7042,
+        "std": 0.0155
+      },
+      "NDCG@5": {
+        "mean": 0.7502,
+        "std": 0.0108
+      },
+      "Modality_Diversity@3": {
+        "mean": 0.7005,
+        "std": 0.0145
+      },
+      "MAP_95CI": [
+        0.6824,
+        0.7247
+      ],
+      "NDCG5_95CI": [
+        0.7292,
+        0.7696
+      ],
+      "Div3_95CI": [
+        0.6833,
+        0.7181
+      ],
+      "wilcoxon_p_vs_proposed_MAP": 2.52e-20,
+      "wilcoxon_p_vs_proposed_Div3": 1.06e-50
+    },
+    "Sparse Only (BM25)": {
+      "P@1": {
+        "mean": 0.9014,
+        "std": 0.0068
+      },
+      "P@3": {
+        "mean": 0.606,
+        "std": 0.0101
+      },
+      "R@3": {
+        "mean": 0.6824,
+        "std": 0.0096
+      },
+      "R@5": {
+        "mean": 0.762,
+        "std": 0.0104
+      },
+      "MRR": {
+        "mean": 0.931,
+        "std": 0.0053
+      },
+      "MAP": {
+        "mean": 0.7254,
+        "std": 0.0111
+      },
+      "NDCG@5": {
+        "mean": 0.7745,
+        "std": 0.0083
+      },
+      "Modality_Diversity@3": {
+        "mean": 0.6644,
+        "std": 0.0141
+      },
+      "MAP_95CI": [
+        0.7039,
+        0.7444
+      ],
+      "NDCG5_95CI": [
+        0.7547,
+        0.7922
+      ],
+      "Div3_95CI": [
+        0.6458,
+        0.6815
+      ],
+      "wilcoxon_p_vs_proposed_MAP": 1.84e-16,
+      "wilcoxon_p_vs_proposed_Div3": 5.32e-63
+    },
+    "SPLADE Sparse Expansion (Trained)": {
+      "P@1": {
+        "mean": 0.4736,
+        "std": 0.0384
+      },
+      "P@3": {
+        "mean": 0.3565,
+        "std": 0.0281
+      },
+      "R@3": {
+        "mean": 0.3829,
+        "std": 0.0332
+      },
+      "R@5": {
+        "mean": 0.4525,
+        "std": 0.0402
+      },
+      "MRR": {
+        "mean": 0.5426,
+        "std": 0.0368
+      },
+      "MAP": {
+        "mean": 0.4018,
+        "std": 0.0345
+      },
+      "NDCG@5": {
+        "mean": 0.4415,
+        "std": 0.0375
+      },
+      "Modality_Diversity@3": {
+        "mean": 0.7398,
+        "std": 0.0184
+      },
+      "MAP_95CI": [
+        0.3745,
+        0.4274
+      ],
+      "NDCG5_95CI": [
+        0.4127,
+        0.4683
+      ],
+      "Div3_95CI": [
+        0.725,
+        0.7546
+      ],
+      "wilcoxon_p_vs_proposed_MAP": 6.9e-97,
+      "wilcoxon_p_vs_proposed_Div3": 4.58e-28
+    },
+    "Contrastive Dense (Multimodal Img+Text)": {
+      "P@1": {
+        "mean": 0.5431,
+        "std": 0.0272
+      },
+      "P@3": {
+        "mean": 0.4264,
+        "std": 0.0215
+      },
+      "R@3": {
+        "mean": 0.4479,
+        "std": 0.0268
+      },
+      "R@5": {
+        "mean": 0.5185,
+        "std": 0.0372
+      },
+      "MRR": {
+        "mean": 0.6217,
+        "std": 0.0303
+      },
+      "MAP": {
+        "mean": 0.4632,
+        "std": 0.032
+      },
+      "NDCG@5": {
+        "mean": 0.5078,
+        "std": 0.0311
+      },
+      "Modality_Diversity@3": {
+        "mean": 0.6171,
+        "std": 0.0239
+      },
+      "MAP_95CI": [
+        0.4349,
+        0.4911
+      ],
+      "NDCG5_95CI": [
+        0.4788,
+        0.5354
+      ],
+      "Div3_95CI": [
+        0.5967,
+        0.6366
+      ],
+      "wilcoxon_p_vs_proposed_MAP": 8.83e-85,
+      "wilcoxon_p_vs_proposed_Div3": 6.1e-64
+    },
+    "Contrastive Dense (Pure-Pixel Images)": {
+      "P@1": {
+        "mean": 0.5403,
+        "std": 0.0258
+      },
+      "P@3": {
+        "mean": 0.4454,
+        "std": 0.0331
+      },
+      "R@3": {
+        "mean": 0.4692,
+        "std": 0.039
+      },
+      "R@5": {
+        "mean": 0.5479,
+        "std": 0.0429
+      },
+      "MRR": {
+        "mean": 0.6236,
+        "std": 0.0327
+      },
+      "MAP": {
+        "mean": 0.4871,
+        "std": 0.0351
+      },
+      "NDCG@5": {
+        "mean": 0.5284,
+        "std": 0.037
+      },
+      "Modality_Diversity@3": {
+        "mean": 0.7005,
+        "std": 0.0154
+      },
+      "MAP_95CI": [
+        0.4584,
+        0.515
+      ],
+      "NDCG5_95CI": [
+        0.4989,
+        0.5567
+      ],
+      "Div3_95CI": [
+        0.6819,
+        0.7176
+      ],
+      "wilcoxon_p_vs_proposed_MAP": 2.64e-80,
+      "wilcoxon_p_vs_proposed_Div3": 1.62e-44
+    },
+    "Hybrid Fusion (Dense Pure-Pixel + BM25)": {
+      "P@1": {
+        "mean": 0.7181,
+        "std": 0.0453
+      },
+      "P@3": {
+        "mean": 0.5676,
+        "std": 0.0285
+      },
+      "R@3": {
+        "mean": 0.6204,
+        "std": 0.0351
+      },
+      "R@5": {
+        "mean": 0.7118,
+        "std": 0.0348
+      },
+      "MRR": {
+        "mean": 0.8019,
+        "std": 0.0304
+      },
+      "MAP": {
+        "mean": 0.6475,
+        "std": 0.0363
+      },
+      "NDCG@5": {
+        "mean": 0.6896,
+        "std": 0.0363
+      },
+      "Modality_Diversity@3": {
+        "mean": 0.694,
+        "std": 0.013
+      },
+      "MAP_95CI": [
+        0.6222,
+        0.6711
+      ],
+      "NDCG5_95CI": [
+        0.6652,
+        0.7118
+      ],
+      "Div3_95CI": [
+        0.675,
+        0.7139
+      ],
+      "wilcoxon_p_vs_proposed_MAP": 1.28e-58,
+      "wilcoxon_p_vs_proposed_Div3": 8.34e-54
+    },
+    "ColBERT Late-Interaction (MaxSim)": {
+      "P@1": {
+        "mean": 0.7333,
+        "std": 0.0347
+      },
+      "P@3": {
+        "mean": 0.4282,
+        "std": 0.0232
+      },
+      "R@3": {
+        "mean": 0.4801,
+        "std": 0.027
+      },
+      "R@5": {
+        "mean": 0.5488,
+        "std": 0.0324
+      },
+      "MRR": {
+        "mean": 0.7943,
+        "std": 0.0313
+      },
+      "MAP": {
+        "mean": 0.5065,
+        "std": 0.0308
+      },
+      "NDCG@5": {
+        "mean": 0.5724,
+        "std": 0.0312
+      },
+      "Modality_Diversity@3": {
+        "mean": 0.6111,
+        "std": 0.0152
+      },
+      "MAP_95CI": [
+        0.4868,
+        0.5272
+      ],
+      "NDCG5_95CI": [
+        0.5519,
+        0.5945
+      ],
+      "Div3_95CI": [
+        0.5986,
+        0.6236
+      ],
+      "wilcoxon_p_vs_proposed_MAP": 1.8e-68,
+      "wilcoxon_p_vs_proposed_Div3": 5.08e-80
+    },
+    "Hybrid + Standard Cosine MMR": {
+      "P@1": {
+        "mean": 0.8486,
+        "std": 0.0102
+      },
+      "P@3": {
+        "mean": 0.556,
+        "std": 0.0165
+      },
+      "R@3": {
+        "mean": 0.625,
+        "std": 0.0164
+      },
+      "R@5": {
+        "mean": 0.7241,
+        "std": 0.0148
+      },
+      "MRR": {
+        "mean": 0.9043,
+        "std": 0.003
+      },
+      "MAP": {
+        "mean": 0.6616,
+        "std": 0.0196
+      },
+      "NDCG@5": {
+        "mean": 0.7232,
+        "std": 0.014
+      },
+      "Modality_Diversity@3": {
+        "mean": 0.6833,
+        "std": 0.0154
+      },
+      "MAP_95CI": [
+        0.6419,
+        0.6813
+      ],
+      "NDCG5_95CI": [
+        0.7051,
+        0.742
+      ],
+      "Div3_95CI": [
+        0.6657,
+        0.7005
+      ],
+      "wilcoxon_p_vs_proposed_MAP": 1e-65,
+      "wilcoxon_p_vs_proposed_Div3": 2.47e-60
     },
     "Proposed Full Pipeline (Multimodal + Rerank)": {
       "P@1": {
-        "mean": 0.8567,
-        "std": 0.0133
+        "mean": 0.8583,
+        "std": 0.0094
       },
       "P@3": {
-        "mean": 0.6422,
-        "std": 0.013
+        "mean": 0.6662,
+        "std": 0.0141
       },
       "R@3": {
-        "mean": 0.7189,
-        "std": 0.0133
+        "mean": 0.7484,
+        "std": 0.016
       },
       "R@5": {
-        "mean": 0.8128,
-        "std": 0.018
+        "mean": 0.8229,
+        "std": 0.0192
       },
       "MRR": {
-        "mean": 0.9149,
-        "std": 0.01
+        "mean": 0.9083,
+        "std": 0.0047
       },
       "MAP": {
-        "mean": 0.7529,
-        "std": 0.006
+        "mean": 0.773,
+        "std": 0.0189
       },
       "NDCG@5": {
-        "mean": 0.7989,
-        "std": 0.0082
+        "mean": 0.8128,
+        "std": 0.0141
       },
       "Modality_Diversity@3": {
-        "mean": 0.83,
-        "std": 0.0075
+        "mean": 0.8319,
+        "std": 0.0169
       },
       "MAP_95CI": [
-        0.7238,
-        0.7791
+        0.7529,
+        0.7927
       ],
       "NDCG5_95CI": [
-        0.7725,
-        0.8233
+        0.7938,
+        0.8308
       ],
       "Div3_95CI": [
-        0.8089,
-        0.8489
+        0.8167,
+        0.8463
       ],
-      "wilcoxon_p_vs_proposed_MAP": 0.00326,
-      "wilcoxon_p_vs_proposed_Div3": 0.000177
+      "wilcoxon_p_vs_proposed_MAP": 0.000565,
+      "wilcoxon_p_vs_proposed_Div3": 1.31e-07
+    },
+    "Proposed Full Pipeline (Pure-Pixel + Rerank)": {
+      "P@1": {
+        "mean": 0.8528,
+        "std": 0.0135
+      },
+      "P@3": {
+        "mean": 0.6792,
+        "std": 0.0127
+      },
+      "R@3": {
+        "mean": 0.7611,
+        "std": 0.0137
+      },
+      "R@5": {
+        "mean": 0.834,
+        "std": 0.0163
+      },
+      "MRR": {
+        "mean": 0.9071,
+        "std": 0.0067
+      },
+      "MAP": {
+        "mean": 0.782,
+        "std": 0.018
+      },
+      "NDCG@5": {
+        "mean": 0.8198,
+        "std": 0.0144
+      },
+      "Modality_Diversity@3": {
+        "mean": 0.8579,
+        "std": 0.0098
+      },
+      "MAP_95CI": [
+        0.7612,
+        0.8014
+      ],
+      "NDCG5_95CI": [
+        0.8004,
+        0.8377
+      ],
+      "Div3_95CI": [
+        0.8426,
+        0.8731
+      ]
+    }
+  },
+  "pure_vs_multimodal_diagnostics_5_seeds": {
+    "dense_sparse_top10_jaccard_pure": {
+      "mean": 0.2097,
+      "std": 0.0123
+    },
+    "dense_sparse_top10_jaccard_mm": {
+      "mean": 0.2169,
+      "std": 0.0159
+    },
+    "dense_sparse_spearman_rho_pure": {
+      "mean": 0.252,
+      "std": 0.0097
+    },
+    "dense_sparse_spearman_rho_mm": {
+      "mean": 0.3142,
+      "std": 0.0197
+    },
+    "visual_hard_neg_margin_pure": {
+      "mean": 0.4099,
+      "std": 0.0388
+    },
+    "visual_hard_neg_margin_mm": {
+      "mean": 0.4294,
+      "std": 0.0316
+    },
+    "tri_modal_image_hit_at3_pure": {
+      "mean": 0.9542,
+      "std": 0.0306
+    },
+    "tri_modal_image_hit_at3_mm": {
+      "mean": 0.9667,
+      "std": 0.0213
     }
   },
   "cross_modal_pure_pixel_retrieval_5_seeds": {
-    "Heuristic Baseline (Random Visual Proj)": {
+    "Heuristic Random Visual Proj": {
       "Text_to_Image": {
         "R@1": {
-          "mean": 0.0583,
-          "std": 0.0204
+          "mean": 0.0417,
+          "std": 0.0132
         },
         "R@3": {
-          "mean": 0.1917,
-          "std": 0.0204
+          "mean": 0.0667,
+          "std": 0.0156
         },
         "R@5": {
-          "mean": 0.2667,
-          "std": 0.0425
+          "mean": 0.1292,
+          "std": 0.0306
         },
         "MRR": {
-          "mean": 0.1898,
-          "std": 0.018
+          "mean": 0.1096,
+          "std": 0.012
         }
       },
       "Image_to_Text": {
         "R@1": {
-          "mean": 0.0334,
-          "std": 0.0167
+          "mean": 0.0292,
+          "std": 0.0102
         },
         "R@3": {
-          "mean": 0.175,
-          "std": 0.0312
+          "mean": 0.0667,
+          "std": 0.0083
         },
         "R@5": {
-          "mean": 0.275,
-          "std": 0.0425
+          "mean": 0.1208,
+          "std": 0.0243
         },
         "MRR": {
-          "mean": 0.1787,
-          "std": 0.0152
+          "mean": 0.1051,
+          "std": 0.0067
         }
       }
     },
-    "Trained Contrastive Aligner (InfoNCE)": {
+    "SPLADE Sparse Expansion": {
       "Text_to_Image": {
         "R@1": {
           "mean": 0.925,
-          "std": 0.0667
+          "std": 0.0166
         },
         "R@3": {
-          "mean": 0.975,
-          "std": 0.0333
+          "mean": 0.9709,
+          "std": 0.0167
         },
         "R@5": {
-          "mean": 0.9833,
-          "std": 0.0333
+          "mean": 0.975,
+          "std": 0.0084
         },
         "MRR": {
-          "mean": 0.9509,
-          "std": 0.0469
+          "mean": 0.9495,
+          "std": 0.0128
         }
       },
       "Image_to_Text": {
         "R@1": {
-          "mean": 0.9083,
-          "std": 0.0612
+          "mean": 0.95,
+          "std": 0.0166
         },
         "R@3": {
           "mean": 0.975,
-          "std": 0.05
+          "std": 0.0204
         },
         "R@5": {
-          "mean": 0.9833,
-          "std": 0.0333
+          "mean": 0.9834,
+          "std": 0.0083
         },
         "MRR": {
-          "mean": 0.9448,
-          "std": 0.04
+          "mean": 0.9636,
+          "std": 0.0136
+        }
+      }
+    },
+    "Trained InfoNCE Aligner": {
+      "Text_to_Image": {
+        "R@1": {
+          "mean": 0.9083,
+          "std": 0.0386
+        },
+        "R@3": {
+          "mean": 0.9417,
+          "std": 0.0306
+        },
+        "R@5": {
+          "mean": 0.95,
+          "std": 0.0312
+        },
+        "MRR": {
+          "mean": 0.9296,
+          "std": 0.029
+        }
+      },
+      "Image_to_Text": {
+        "R@1": {
+          "mean": 0.8875,
+          "std": 0.0282
+        },
+        "R@3": {
+          "mean": 0.9375,
+          "std": 0.0295
+        },
+        "R@5": {
+          "mean": 0.95,
+          "std": 0.0312
+        },
+        "MRR": {
+          "mean": 0.9171,
+          "std": 0.0224
+        }
+      }
+    },
+    "ColBERT Late-Interaction (16 Patches)": {
+      "Text_to_Image": {
+        "R@1": {
+          "mean": 0.8542,
+          "std": 0.0228
+        },
+        "R@3": {
+          "mean": 0.9667,
+          "std": 0.0102
+        },
+        "R@5": {
+          "mean": 0.9875,
+          "std": 0.0102
+        },
+        "MRR": {
+          "mean": 0.9141,
+          "std": 0.0121
+        }
+      },
+      "Image_to_Text": {
+        "R@1": {
+          "mean": 0.4292,
+          "std": 0.0583
+        },
+        "R@3": {
+          "mean": 0.675,
+          "std": 0.0654
+        },
+        "R@5": {
+          "mean": 0.7792,
+          "std": 0.0752
+        },
+        "MRR": {
+          "mean": 0.586,
+          "std": 0.0486
         }
       }
     }
   },
   "reranker_component_ablation": {
     "Selected Full Rerank": {
-      "P@1": 0.8167,
-      "P@3": 0.65,
-      "R@3": 0.7278,
-      "R@5": 0.8306,
-      "MRR": 0.8926,
-      "MAP": 0.7583,
-      "NDCG@5": 0.8019,
-      "Modality_Diversity@3": 0.8556
+      "P@1": 0.8403,
+      "P@3": 0.6644,
+      "R@3": 0.7431,
+      "R@5": 0.8102,
+      "MRR": 0.901,
+      "MAP": 0.7567,
+      "NDCG@5": 0.7984,
+      "Modality_Diversity@3": 0.8426
     },
     "No Diversity (w_div=0.00)": {
-      "P@1": 0.8167,
-      "P@3": 0.5278,
-      "R@3": 0.5889,
-      "R@5": 0.7806,
-      "MRR": 0.8876,
-      "MAP": 0.6764,
-      "NDCG@5": 0.7399,
-      "Modality_Diversity@3": 0.6
+      "P@1": 0.8472,
+      "P@3": 0.625,
+      "R@3": 0.6991,
+      "R@5": 0.7685,
+      "MRR": 0.9069,
+      "MAP": 0.7091,
+      "NDCG@5": 0.7652,
+      "Modality_Diversity@3": 0.7153
     },
     "No Confidence (w_conf=0.00)": {
-      "P@1": 0.8167,
-      "P@3": 0.6722,
-      "R@3": 0.7528,
-      "R@5": 0.8556,
-      "MRR": 0.8924,
-      "MAP": 0.7697,
-      "NDCG@5": 0.8183,
-      "Modality_Diversity@3": 0.8333
+      "P@1": 0.8403,
+      "P@3": 0.6574,
+      "R@3": 0.735,
+      "R@5": 0.8171,
+      "MRR": 0.8993,
+      "MAP": 0.7567,
+      "NDCG@5": 0.8011,
+      "Modality_Diversity@3": 0.8287
     },
     "No Concept Cluster (w_conc=0.00)": {
-      "P@1": 0.8333,
-      "P@3": 0.6444,
-      "R@3": 0.7194,
-      "R@5": 0.8139,
-      "MRR": 0.9022,
-      "MAP": 0.7455,
-      "NDCG@5": 0.7894,
-      "Modality_Diversity@3": 0.8444
+      "P@1": 0.8403,
+      "P@3": 0.6481,
+      "R@3": 0.7211,
+      "R@5": 0.7731,
+      "MRR": 0.901,
+      "MAP": 0.7333,
+      "NDCG@5": 0.775,
+      "Modality_Diversity@3": 0.8426
     }
   },
   "query_type_breakdown_seed42": {
     "tri_modal": {
-      "P@1": 0.9167,
-      "P@3": 0.7222,
-      "R@3": 0.7222,
-      "R@5": 0.8333,
-      "MAP": 0.7913,
-      "NDCG@5": 0.8318,
-      "Modality_Diversity@3": 0.8472
+      "P@1": 0.9583,
+      "P@3": 0.8611,
+      "R@3": 0.8611,
+      "R@5": 0.9306,
+      "MAP": 0.8915,
+      "NDCG@5": 0.926,
+      "Modality_Diversity@3": 0.8958
     },
     "dual_targeted": {
-      "P@1": 0.7778,
-      "P@3": 0.5185,
-      "R@3": 0.7778,
-      "R@5": 0.9167,
-      "MAP": 0.7812,
-      "NDCG@5": 0.8363,
-      "Modality_Diversity@3": 0.8704
+      "P@1": 0.7292,
+      "P@3": 0.4722,
+      "R@3": 0.7083,
+      "R@5": 0.7917,
+      "MAP": 0.6856,
+      "NDCG@5": 0.7398,
+      "Modality_Diversity@3": 0.7917
     },
     "noisy_abbreviated": {
-      "P@1": 0.7222,
-      "P@3": 0.6852,
-      "R@3": 0.6852,
-      "R@5": 0.7407,
-      "MAP": 0.6913,
-      "NDCG@5": 0.7276,
-      "Modality_Diversity@3": 0.8519
+      "P@1": 0.8333,
+      "P@3": 0.6597,
+      "R@3": 0.6597,
+      "R@5": 0.7083,
+      "MAP": 0.6928,
+      "NDCG@5": 0.7295,
+      "Modality_Diversity@3": 0.8403
     }
   },
   "latency_profile_50_reps": {
     "timed_query_executions": 1000,
     "offline_ingestion_per_doc": {
       "handwritten_prescription": {
-        "mean_ms": 37.352,
-        "median_ms": 35.065,
-        "p95_ms": 48.7
+        "mean_ms": 38.584,
+        "median_ms": 36.403,
+        "p95_ms": 53.977
       },
       "scanned_lab_report": {
-        "mean_ms": 2.284,
-        "median_ms": 1.775,
-        "p95_ms": 5.005
+        "mean_ms": 3.179,
+        "median_ms": 1.442,
+        "p95_ms": 10.995
       },
       "diagnostic_image": {
-        "mean_ms": 23.297,
-        "median_ms": 22.969,
-        "p95_ms": 27.016
+        "mean_ms": 24.716,
+        "median_ms": 25.338,
+        "p95_ms": 32.151
       }
     },
     "online_query_encode": {
-      "mean_ms": 2.946,
-      "median_ms": 2.525,
-      "std_ms": 2.364,
-      "p95_ms": 4.69,
-      "p99_ms": 8.962
+      "mean_ms": 2.825,
+      "median_ms": 2.761,
+      "std_ms": 0.519,
+      "p95_ms": 3.675,
+      "p99_ms": 3.982
     },
     "online_dual_retrieval_rrf": {
-      "mean_ms": 1.806,
-      "median_ms": 1.747,
-      "std_ms": 0.622,
-      "p95_ms": 2.631,
-      "p99_ms": 3.95
+      "mean_ms": 2.307,
+      "median_ms": 2.22,
+      "std_ms": 0.625,
+      "p95_ms": 3.452,
+      "p99_ms": 3.713
     },
     "online_clinical_rerank": {
-      "mean_ms": 2.768,
-      "median_ms": 2.735,
-      "std_ms": 1.288,
-      "p95_ms": 3.938,
-      "p99_ms": 6.754
+      "mean_ms": 2.777,
+      "median_ms": 2.821,
+      "std_ms": 1.087,
+      "p95_ms": 4.411,
+      "p99_ms": 4.692
     },
     "online_total_query_to_results": {
-      "mean_ms": 7.519,
-      "median_ms": 7.003,
-      "std_ms": 3.254,
-      "p95_ms": 10.333,
-      "p99_ms": 15.672
+      "mean_ms": 7.909,
+      "median_ms": 7.832,
+      "std_ms": 1.677,
+      "p95_ms": 10.646,
+      "p99_ms": 11.209
     }
   },
   "qualitative_cases_seed42": {
     "success_cases": [
       {
-        "query_id": "TEST-TRI-07",
-        "query": "diabetic kidney disease sglt2 inhibitor telmisartan blockade reduced egfr and mild cortical reflectivity scan",
+        "query_id": "TEST-TRI-004",
+        "query": "chronic tophaceous gouty arthropathy febuxostat uric acid first mtp foot x-ray",
         "expected_ids": [
-          "PID-NEPH-T007_prescription",
-          "PID-NEPH-T007_lab_report",
-          "PID-NEPH-T007_image"
+          "PID-RHEU-T004_prescription",
+          "PID-RHEU-T004_lab_report",
+          "PID-RHEU-T004_image"
         ],
         "top3_retrieved": [
           {
-            "record_id": "PID-NEPH-T007_image",
+            "record_id": "PID-RHEU-T004_image",
             "modality": "diagnostic_image",
-            "condition": "Diabetic Nephropathy with Proteinuria",
-            "clinical_score": 0.922,
-            "hybrid_score": 0.8904
+            "condition": "Chronic Tophaceous Gouty Arthropathy",
+            "clinical_score": 0.9565,
+            "hybrid_score": 0.935
           },
           {
-            "record_id": "PID-NEPH-T007_lab_report",
+            "record_id": "PID-RHEU-T004_lab_report",
             "modality": "scanned_lab_report",
-            "condition": "Diabetic Nephropathy with Proteinuria",
-            "clinical_score": 0.7562,
-            "hybrid_score": 0.6087
+            "condition": "Chronic Tophaceous Gouty Arthropathy",
+            "clinical_score": 0.8434,
+            "hybrid_score": 0.7469
           },
           {
-            "record_id": "PID-NEPH-T007_prescription",
+            "record_id": "PID-RHEU-T004_prescription",
             "modality": "handwritten_prescription",
-            "condition": "Diabetic Nephropathy with Proteinuria",
-            "clinical_score": 0.7081,
-            "hybrid_score": 0.5264
+            "condition": "Chronic Tophaceous Gouty Arthropathy",
+            "clinical_score": 0.8115,
+            "hybrid_score": 0.843
           }
         ]
       },
       {
-        "query_id": "TEST-TRI-08",
-        "query": "obstructive kidney stone colic tamsulosin alpha blocker hyperuricemia and pelvicalyceal hydronephrosis ultrasound",
+        "query_id": "TEST-TRI-020",
+        "query": "systemic bacterial leukocytosis cefuroxime white blood cell count (wbc) chest x-ray pa view",
         "expected_ids": [
-          "PID-NEPH-T008_prescription",
-          "PID-NEPH-T008_lab_report",
-          "PID-NEPH-T008_image"
+          "PID-HEMA-T020_prescription",
+          "PID-HEMA-T020_lab_report",
+          "PID-HEMA-T020_image"
         ],
         "top3_retrieved": [
           {
-            "record_id": "PID-NEPH-T008_image",
-            "modality": "diagnostic_image",
-            "condition": "Obstructive Nephrolithiasis with Hydronephrosis",
-            "clinical_score": 0.9453,
-            "hybrid_score": 0.9135
-          },
-          {
-            "record_id": "PID-NEPH-T008_prescription",
+            "record_id": "PID-HEMA-T020_prescription",
             "modality": "handwritten_prescription",
-            "condition": "Obstructive Nephrolithiasis with Hydronephrosis",
-            "clinical_score": 0.8559,
-            "hybrid_score": 0.7807
+            "condition": "Systemic Bacterial Leukocytosis",
+            "clinical_score": 0.9282,
+            "hybrid_score": 0.892
           },
           {
-            "record_id": "PID-NEPH-T008_lab_report",
+            "record_id": "PID-HEMA-T020_image",
+            "modality": "diagnostic_image",
+            "condition": "Systemic Bacterial Leukocytosis",
+            "clinical_score": 0.9226,
+            "hybrid_score": 0.8924
+          },
+          {
+            "record_id": "PID-HEMA-T020_lab_report",
             "modality": "scanned_lab_report",
-            "condition": "Obstructive Nephrolithiasis with Hydronephrosis",
-            "clinical_score": 0.7571,
-            "hybrid_score": 0.5999
+            "condition": "Systemic Bacterial Leukocytosis",
+            "clinical_score": 0.8756,
+            "hybrid_score": 0.8079
           }
         ]
       },
       {
-        "query_id": "TEST-TRI-20",
-        "query": "airway bronchitis doxycycline montelukast therapy mild neutrophilia and peribronchial chest cuffing",
+        "query_id": "TEST-TRI-032",
+        "query": "severe febrile malaria with splenomegaly artesunate hemoglobin abdominal splenic ultrasound",
         "expected_ids": [
-          "PID-PULM-T020_prescription",
-          "PID-PULM-T020_lab_report",
-          "PID-PULM-T020_image"
+          "PID-INFE-T032_prescription",
+          "PID-INFE-T032_lab_report",
+          "PID-INFE-T032_image"
         ],
         "top3_retrieved": [
           {
-            "record_id": "PID-PULM-T020_prescription",
+            "record_id": "PID-INFE-T032_prescription",
             "modality": "handwritten_prescription",
-            "condition": "Acute Bronchitis with Airway Inflammation",
-            "clinical_score": 0.8793,
-            "hybrid_score": 0.8055
+            "condition": "Severe Febrile Malaria with Splenomegaly",
+            "clinical_score": 0.9331,
+            "hybrid_score": 0.9371
           },
           {
-            "record_id": "PID-PULM-T020_image",
+            "record_id": "PID-INFE-T032_image",
             "modality": "diagnostic_image",
-            "condition": "Acute Bronchitis with Airway Inflammation",
-            "clinical_score": 0.8716,
-            "hybrid_score": 0.7946
+            "condition": "Severe Febrile Malaria with Splenomegaly",
+            "clinical_score": 0.8936,
+            "hybrid_score": 0.8319
           },
           {
-            "record_id": "PID-PULM-T020_lab_report",
+            "record_id": "PID-INFE-T032_lab_report",
             "modality": "scanned_lab_report",
-            "condition": "Acute Bronchitis with Airway Inflammation",
-            "clinical_score": 0.7169,
-            "hybrid_score": 0.5332
+            "condition": "Severe Febrile Malaria with Splenomegaly",
+            "clinical_score": 0.8003,
+            "hybrid_score": 0.7174
           }
         ]
       }
     ],
     "failure_cases": [
       {
-        "query_id": "TEST-DUAL-08",
-        "query": "potassium citrate tamsulosin dosing with elevated serum creatinine and hyperuricemia 8.6",
+        "query_id": "TEST-DUAL-004",
+        "query": "febuxostat colchicine etoricoxib therapy with uric acid 10.4 and mild creatinine rise",
         "query_type": "dual_targeted",
         "expected_ids": [
-          "PID-NEPH-T008_prescription",
-          "PID-NEPH-T008_lab_report"
+          "PID-RHEU-T004_prescription",
+          "PID-RHEU-T004_lab_report"
         ],
         "top3_retrieved": [
           {
-            "record_id": "PID-NEPH-T009_lab_report",
+            "record_id": "PID-RHEU-T028_lab_report",
             "modality": "scanned_lab_report",
-            "condition": "Stage 4 Chronic Kidney Disease",
+            "condition": "Advanced Bilateral Knee Osteoarthritis",
             "noise_tier": "clean",
-            "confidence_score": 0.9592,
-            "clinical_score": 0.8568
+            "confidence_score": 0.9184,
+            "clinical_score": 0.7758
           },
           {
-            "record_id": "PID-NEPH-T008_prescription",
+            "record_id": "PID-RHEU-T004_prescription",
             "modality": "handwritten_prescription",
-            "condition": "Obstructive Nephrolithiasis with Hydronephrosis",
+            "condition": "Chronic Tophaceous Gouty Arthropathy",
             "noise_tier": "moderate",
-            "confidence_score": 0.7493,
-            "clinical_score": 0.7928
+            "confidence_score": 0.7141,
+            "clinical_score": 0.7399
           },
           {
-            "record_id": "PID-NEPH-T010_image",
+            "record_id": "PID-HEMA-T104_image",
             "modality": "diagnostic_image",
-            "condition": "Acute Kidney Injury with Fluid Overload",
+            "condition": "Acute Thrombocytopenia & Plasma Leak",
             "noise_tier": "clean",
-            "confidence_score": 0.8754,
-            "clinical_score": 0.6971
+            "confidence_score": 0.8971,
+            "clinical_score": 0.6629
           }
         ],
         "MAP": 0.5
       },
       {
-        "query_id": "TEST-NOISY-08",
-        "query": "tamsulsin hydroneprosis renal calculi uric acid",
+        "query_id": "TEST-NOISY-004",
+        "query": "febuxostt colchcine tophus uric acid 10.4",
         "query_type": "noisy_abbreviated",
         "expected_ids": [
-          "PID-NEPH-T008_prescription",
-          "PID-NEPH-T008_lab_report",
-          "PID-NEPH-T008_image"
+          "PID-RHEU-T004_prescription",
+          "PID-RHEU-T004_lab_report",
+          "PID-RHEU-T004_image"
         ],
         "top3_retrieved": [
           {
-            "record_id": "PID-NEPH-T008_lab_report",
+            "record_id": "PID-NEPH-T144_lab_report",
             "modality": "scanned_lab_report",
             "condition": "Obstructive Nephrolithiasis with Hydronephrosis",
-            "noise_tier": "clean",
-            "confidence_score": 0.9437,
-            "clinical_score": 0.9417
+            "noise_tier": "moderate",
+            "confidence_score": 0.6982,
+            "clinical_score": 0.8675
           },
           {
-            "record_id": "PID-NEPH-T008_image",
+            "record_id": "PID-RHEU-T028_lab_report",
+            "modality": "scanned_lab_report",
+            "condition": "Advanced Bilateral Knee Osteoarthritis",
+            "noise_tier": "clean",
+            "confidence_score": 0.9184,
+            "clinical_score": 0.7366
+          },
+          {
+            "record_id": "PID-RHEU-T004_image",
             "modality": "diagnostic_image",
-            "condition": "Obstructive Nephrolithiasis with Hydronephrosis",
+            "condition": "Chronic Tophaceous Gouty Arthropathy",
             "noise_tier": "clean",
-            "confidence_score": 0.9444,
-            "clinical_score": 0.7589
-          },
+            "confidence_score": 0.9101,
+            "clinical_score": 0.7
+          }
+        ],
+        "MAP": 0.2063
+      },
+      {
+        "query_id": "TEST-TRI-008",
+        "query": "erythrocytosis thrombocytosis hydroxyurea cytoreduction low-dose aspirin and marked splenomegaly ultrasound",
+        "query_type": "tri_modal",
+        "expected_ids": [
+          "PID-HEMA-T008_prescription",
+          "PID-HEMA-T008_lab_report",
+          "PID-HEMA-T008_image"
+        ],
+        "top3_retrieved": [
           {
-            "record_id": "PID-HEMA-T057_lab_report",
-            "modality": "scanned_lab_report",
+            "record_id": "PID-HEMA-T008_prescription",
+            "modality": "handwritten_prescription",
             "condition": "Polycythemia Vera Cytoreduction",
             "noise_tier": "degraded",
-            "confidence_score": 0.5749,
-            "clinical_score": 0.6842
+            "confidence_score": 0.4568,
+            "clinical_score": 0.8698
+          },
+          {
+            "record_id": "PID-HEMA-T008_image",
+            "modality": "diagnostic_image",
+            "condition": "Polycythemia Vera Cytoreduction",
+            "noise_tier": "clean",
+            "confidence_score": 0.8624,
+            "clinical_score": 0.7126
+          },
+          {
+            "record_id": "PID-INFE-T032_image",
+            "modality": "diagnostic_image",
+            "condition": "Severe Febrile Malaria with Splenomegaly",
+            "noise_tier": "clean",
+            "confidence_score": 0.8885,
+            "clinical_score": 0.6025
           }
         ],
         "MAP": 0.6667
       },
       {
-        "query_id": "TEST-TRI-09",
-        "query": "progressive renal insufficiency with elevated creatinine low filtration rate loop diuretic and cortical thinning ultrasound",
-        "query_type": "tri_modal",
-        "expected_ids": [
-          "PID-NEPH-T009_prescription",
-          "PID-NEPH-T009_lab_report",
-          "PID-NEPH-T009_image"
-        ],
-        "top3_retrieved": [
-          {
-            "record_id": "PID-NEPH-T009_image",
-            "modality": "diagnostic_image",
-            "condition": "Stage 4 Chronic Kidney Disease",
-            "noise_tier": "clean",
-            "confidence_score": 0.8745,
-            "clinical_score": 0.8854
-          },
-          {
-            "record_id": "PID-NEPH-T007_lab_report",
-            "modality": "scanned_lab_report",
-            "condition": "Diabetic Nephropathy with Proteinuria",
-            "noise_tier": "clean",
-            "confidence_score": 0.9189,
-            "clinical_score": 0.8136
-          },
-          {
-            "record_id": "PID-NEPH-T007_image",
-            "modality": "diagnostic_image",
-            "condition": "Diabetic Nephropathy with Proteinuria",
-            "noise_tier": "clean",
-            "confidence_score": 0.8554,
-            "clinical_score": 0.7366
-          }
-        ],
-        "MAP": 0.6333
-      },
-      {
-        "query_id": "TEST-NOISY-09",
-        "query": "creatinne furosmide renal parenchymal thining egfr",
-        "query_type": "noisy_abbreviated",
-        "expected_ids": [
-          "PID-NEPH-T009_prescription",
-          "PID-NEPH-T009_lab_report",
-          "PID-NEPH-T009_image"
-        ],
-        "top3_retrieved": [
-          {
-            "record_id": "PID-NEPH-T007_lab_report",
-            "modality": "scanned_lab_report",
-            "condition": "Diabetic Nephropathy with Proteinuria",
-            "noise_tier": "clean",
-            "confidence_score": 0.9189,
-            "clinical_score": 0.9094
-          },
-          {
-            "record_id": "PID-NEPH-T009_image",
-            "modality": "diagnostic_image",
-            "condition": "Stage 4 Chronic Kidney Disease",
-            "noise_tier": "clean",
-            "confidence_score": 0.8745,
-            "clinical_score": 0.8999
-          },
-          {
-            "record_id": "PID-NEPH-T009_lab_report",
-            "modality": "scanned_lab_report",
-            "condition": "Stage 4 Chronic Kidney Disease",
-            "noise_tier": "clean",
-            "confidence_score": 0.9592,
-            "clinical_score": 0.7989
-          }
-        ],
-        "MAP": 0.5317
-      },
-      {
-        "query_id": "TEST-DUAL-10",
-        "query": "metolazone sevelamer prescription with severe serum creatinine spike above 3.5",
+        "query_id": "TEST-DUAL-016",
+        "query": "aspirin prescription and abnormal troponin i acute coronary & lipid panel",
         "query_type": "dual_targeted",
         "expected_ids": [
-          "PID-NEPH-T010_prescription",
-          "PID-NEPH-T010_lab_report"
+          "PID-CARD-T016_prescription",
+          "PID-CARD-T016_lab_report"
         ],
         "top3_retrieved": [
           {
-            "record_id": "PID-NEPH-T010_prescription",
-            "modality": "handwritten_prescription",
-            "condition": "Acute Kidney Injury with Fluid Overload",
-            "noise_tier": "clean",
-            "confidence_score": 0.9579,
-            "clinical_score": 0.9103
-          },
-          {
-            "record_id": "PID-NEPH-T008_lab_report",
+            "record_id": "PID-CARD-T016_lab_report",
             "modality": "scanned_lab_report",
-            "condition": "Obstructive Nephrolithiasis with Hydronephrosis",
-            "noise_tier": "clean",
-            "confidence_score": 0.9437,
-            "clinical_score": 0.7733
+            "condition": "Post-Myocardial Infarction Dual Antiplatelet",
+            "noise_tier": "degraded",
+            "confidence_score": 0.506,
+            "clinical_score": 0.8351
           },
           {
-            "record_id": "PID-HEPA-T048_image",
-            "modality": "diagnostic_image",
-            "condition": "Metabolic Steatohepatitis (MASH)",
+            "record_id": "PID-NEUR-T012_prescription",
+            "modality": "handwritten_prescription",
+            "condition": "Acute MCA Ischemic Stroke",
+            "noise_tier": "moderate",
+            "confidence_score": 0.7927,
+            "clinical_score": 0.8092
+          },
+          {
+            "record_id": "PID-HEMA-T104_prescription",
+            "modality": "handwritten_prescription",
+            "condition": "Acute Thrombocytopenia & Plasma Leak",
             "noise_tier": "clean",
-            "confidence_score": 0.9016,
-            "clinical_score": 0.6652
+            "confidence_score": 0.9546,
+            "clinical_score": 0.6152
           }
         ],
-        "MAP": 0.6111
+        "MAP": 0.6429
+      },
+      {
+        "query_id": "TEST-DUAL-020",
+        "query": "cefuroxime paracetamol slip with wbc count above 22 and neutrophils 87%",
+        "query_type": "dual_targeted",
+        "expected_ids": [
+          "PID-HEMA-T020_prescription",
+          "PID-HEMA-T020_lab_report"
+        ],
+        "top3_retrieved": [
+          {
+            "record_id": "PID-PULM-T048_lab_report",
+            "modality": "scanned_lab_report",
+            "condition": "Community-Acquired Lower Lobe Pneumonia",
+            "noise_tier": "clean",
+            "confidence_score": 0.9554,
+            "clinical_score": 0.7664
+          },
+          {
+            "record_id": "PID-HEMA-T020_prescription",
+            "modality": "handwritten_prescription",
+            "condition": "Systemic Bacterial Leukocytosis",
+            "noise_tier": "clean",
+            "confidence_score": 0.9595,
+            "clinical_score": 0.7664
+          },
+          {
+            "record_id": "PID-HEMA-T020_lab_report",
+            "modality": "scanned_lab_report",
+            "condition": "Systemic Bacterial Leukocytosis",
+            "noise_tier": "clean",
+            "confidence_score": 0.9164,
+            "clinical_score": 0.6439
+          }
+        ],
+        "MAP": 0.5833
       }
     ]
   }

@@ -40,10 +40,10 @@ FAISS_INDEX_FILE = INDEX_DIR / "patient_records_faiss.index"
 METADATA_STORE_FILE = INDEX_DIR / "patient_records_metadata.json"
 BM25_STORE_FILE = INDEX_DIR / "patient_records_bm25.pkl"
 
-# Hybrid Retrieval Parameters (validation-tuned on 180-record cohort)
+# Hybrid Retrieval Parameters (validation-tuned on 576-record cohort)
 DEFAULT_TOP_K = 10
 HYBRID_ALPHA = 0.35  # Weight for dense retrieval (1 - HYBRID_ALPHA for BM25)
-RRF_K = 40           # Reciprocal Rank Fusion constant
+RRF_K = 20           # Reciprocal Rank Fusion constant
 
 # Clinical Re-ranking Weights (validation-tuned preset)
 CLINICAL_WEIGHTS = {

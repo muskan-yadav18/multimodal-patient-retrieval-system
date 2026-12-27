@@ -49,6 +49,37 @@ class ClinicalRelevanceReranker:
             "wbc", "leukocytosis", "neutrophils", "hemoglobin", "anemia", "platelets",
             "thrombocytopenia", "splenomegaly", "sepsis", "ferrous", "cefuroxime", "hydroxyurea",
         }),
+        "neurology": frozenset({
+            "brain", "stroke", "infarct", "hemorrhage", "seizure", "epilepsy", "migraine",
+            "levetiracetam", "alteplase", "sumatriptan", "demyelination", "glioma",
+            "mri", "ct", "intracranial", "neurology",
+        }),
+        "rheumatology": frozenset({
+            "arthritis", "joint", "rheumatoid", "osteoarthritis", "gout", "urate",
+            "sacroiliitis", "methotrexate", "allopurinol", "colchicine", "sulfasalazine",
+            "erosion", "synovitis", "rf", "esr", "crp",
+        }),
+        "gastroenterology": frozenset({
+            "gastroenterology", "pancreatitis", "pancreas", "lipase", "amylase",
+            "appendicitis", "appendix", "bowel", "colitis", "diverticulitis",
+            "crohn", "calprotectin", "mesalamine", "pantoprazole", "metronidazole",
+            "ceftriaxone", "ileum", "sigmoid", "colon",
+        }),
+        "infectious": frozenset({
+            "tuberculosis", "cavity", "rifampicin", "isoniazid", "artesunate",
+            "malaria", "pyelonephritis", "abscess", "ciprofloxacin", "metronidazole",
+            "fever", "chills", "infection",
+        }),
+        "urology": frozenset({
+            "prostate", "bph", "bladder", "cyst", "polycystic", "vesical",
+            "residual", "tamsulosin", "finasteride", "tolvaptan", "solifenacin",
+            "urinary", "calculus", "urology",
+        }),
+        "orthopedics": frozenset({
+            "fracture", "radius", "lumbar", "disc", "osteoporosis", "femoral",
+            "clavicle", "pregabalin", "alendronate", "etoricoxib", "aceclofenac",
+            "bone", "spine", "orthopedic",
+        }),
     }
 
     TOKEN_PATTERN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)?")

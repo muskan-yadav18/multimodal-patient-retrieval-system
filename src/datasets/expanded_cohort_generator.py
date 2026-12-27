@@ -1,18 +1,19 @@
 """
-Expanded Multimodal Benchmark Cohort Generator (60 Patients / 180 Records).
+Expanded Multimodal Benchmark Cohort Generator (192 Patients / 576 Records).
 
-Generates a patient-disjoint Train / Validation / Test benchmark across 6 medical
-specialties and 24 distinct clinical phenotypes:
-  - Train split: 24 patients (72 records) for cross-modal alignment & vocab fitting
-  - Val split:   12 patients (36 records) + 18 validation queries for hyperparameter tuning
-  - Test split:  24 patients (72 records) + 60 independent held-out evaluation queries
+Generates a reproducible patient-disjoint Train / Validation / Test benchmark across
+12 clinical specialties and 48 distinct clinical phenotypes (4 patients/phenotype):
+  - Train split: 96 patients (288 records) for cross-modal alignment & vocab fitting
+  - Val split:   48 patients (144 records) + 72 validation queries for tuning
+  - Test split:  48 patients (144 records) + 144 held-out evaluation queries (x 5 seeds = 720 runs)
 
 Includes realistic visual degradations (skew, Gaussian blur/noise, ink fading),
-three hospital lab-report layouts, simulated OCR character-confusion noise tied
-to calibrated OCR confidence scores, and morphologically distinct radiographs /
-ultrasound images so pure visual-only retrieval can be honestly evaluated.
+five hospital lab-report layouts, multi-variant query phrasings, calibrated OCR
+character-confusion noise tied to confidence scores, and morphologically distinct
+CXR, CT/MRI, MSK radiograph, and B-Mode ultrasound images.
 """
 
+import argparse
 import json
 import math
 import random
@@ -417,6 +418,372 @@ CLINICAL_PHENOTYPES: List[Dict[str, Any]] = [
         "dual_paraphrase": "hydroxyurea allopurinol prescription with hemoglobin 18.6 and platelets 520",
         "noisy_query": "hydroxyura polycythemia hemoglobn 18.6 splenomegali",
     },
+    # ---- NEUROLOGY (4) ----
+    {
+        "phenotype_id": "neur_ischemic",
+        "category": "neurology",
+        "condition": "Acute MCA Ischemic Stroke",
+        "rx_drugs": [("Alteplase", "0.9mg/kg", "IV bolus + infusion"), ("Aspirin", "150mg", "1 tab OD"), ("Atorvastatin", "80mg", "1 tab HS")],
+        "rx_advice": "Strict BP control below 180/105; dysphagia screen before oral intake.",
+        "lab_panel": "Stroke & Coagulation Panel",
+        "lab_values": [("LDL Cholesterol", 168.0, "0.0-100.0", "mg/dL", "HIGH"), ("Fasting Blood Sugar (FBS)", 142.0, "70.0-99.0", "mg/dL", "HIGH"), ("Platelets", 215.0, "150.0-400.0", "10^3/uL", "NORMAL")],
+        "img_modality": "Non-Contrast Brain CT",
+        "img_style": "ct_infarct_mca",
+        "img_finding": "Wedge-shaped left MCA cortical-subcortical hypodensity with sulcal effacement indicating acute cerebral ischemia.",
+        "tri_paraphrase": "ischemic cerebral infarct antiplatelet thrombolysis high-dose statin and wedge brain ct hypodensity",
+        "dual_paraphrase": "alteplase aspirin 150mg therapy alongside elevated ldl cholesterol 168",
+        "noisy_query": "alteplse ischmic stroke hypodensity ldl 168",
+    },
+    {
+        "phenotype_id": "neur_ich",
+        "category": "neurology",
+        "condition": "Hypertensive Intracerebral Hemorrhage",
+        "rx_drugs": [("Labetalol", "20mg", "IV titration PRN BP"), ("Mannitol", "100mL", "IV TDS osmotherapy"), ("Levetiracetam", "500mg", "1 tab BD")],
+        "rx_advice": "ICU neuromonitoring; target systolic BP 140 mmHg.",
+        "lab_panel": "Neuro-Critical Coagulation Profile",
+        "lab_values": [("Platelets", 112.0, "150.0-400.0", "10^3/uL", "LOW"), ("Serum Sodium", 131.0, "135.0-145.0", "mEq/L", "LOW"), ("Serum Creatinine", 1.35, "0.60-1.20", "mg/dL", "HIGH")],
+        "img_modality": "Non-Contrast Brain CT",
+        "img_style": "ct_hemorrhage",
+        "img_finding": "Acute hyperdense lentiform intracerebral hematoma (4.2 cm) with surrounding perilesional edema and mild midline shift.",
+        "tri_paraphrase": "basal ganglia bleed mannitol osmotherapy labetalol seizure prophylaxis and hyperdense brain ct hematoma",
+        "dual_paraphrase": "labetalol mannitol levetiracetam regimen with thrombocytopenia 112 and hyponatremia",
+        "noisy_query": "labetall manitol intracerebral hemmorhage ct",
+    },
+    {
+        "phenotype_id": "neur_ms",
+        "category": "neurology",
+        "condition": "Relapsing-Remitting Demyelination",
+        "rx_drugs": [("Methylprednisolone", "1000mg", "IV OD x 3 days"), ("Dimethyl Fumarate", "240mg", "1 cap BD"), ("Vitamin D3", "60000IU", "weekly")],
+        "rx_advice": "Report visual blurring or sensory paresthesia; check lymphocyte count.",
+        "lab_panel": "Neuro-Inflammatory Baseline",
+        "lab_values": [("White Blood Cell Count (WBC)", 5.2, "4.0-11.0", "10^3/uL", "NORMAL"), ("TSH", 2.4, "0.4-4.2", "mIU/L", "NORMAL"), ("Hemoglobin", 13.4, "13.0-17.0", "g/dL", "NORMAL")],
+        "img_modality": "Brain FLAIR MRI",
+        "img_style": "mri_demyelination",
+        "img_finding": "Multiple periventricular ovoid T2/FLAIR hyperintense white-matter plaques oriented perpendicular to corpus callosum.",
+        "tri_paraphrase": "demyelinating relapse high-dose methylprednisolone dimethyl fumarate and periventricular flair white matter plaques mri",
+        "dual_paraphrase": "dimethyl fumarate pulse methylprednisolone prescription with baseline normal cbc",
+        "noisy_query": "methylprednsolone demyelination periventricular flair mri",
+    },
+    {
+        "phenotype_id": "neur_glioma",
+        "category": "neurology",
+        "condition": "Temporal Lobe Mass & Focal Seizures",
+        "rx_drugs": [("Levetiracetam", "750mg", "1 tab BD"), ("Dexamethasone", "4mg", "1 tab TDS taper"), ("Lacosamide", "100mg", "1 tab BD")],
+        "rx_advice": "No driving until seizure-free; neurosurgical oncology consult.",
+        "lab_panel": "Pre-Operative Neuro Panel",
+        "lab_values": [("Serum Sodium", 133.0, "135.0-145.0", "mEq/L", "LOW"), ("Fasting Blood Sugar (FBS)", 148.0, "70.0-99.0", "mg/dL", "HIGH"), ("ALT (SGPT)", 42.0, "7.0-56.0", "U/L", "NORMAL")],
+        "img_modality": "Contrast Brain MRI",
+        "img_style": "mri_glioma",
+        "img_finding": "Ring-enhancing right temporal intra-axial lesion with necrotic core and vasogenic mass effect.",
+        "tri_paraphrase": "focal epilepsy antiepileptic dexamethasone edema control and ring-enhancing brain lesion mri",
+        "dual_paraphrase": "levetiracetam lacosamide dexamethasone dosing with steroid-induced hyperglycemia",
+        "noisy_query": "levetiracetm lacosamde ring-enhancing temporal mri",
+    },
+    # ---- RHEUMATOLOGY (4) ----
+    {
+        "phenotype_id": "rheu_ra",
+        "category": "rheumatology",
+        "condition": "Seropositive Rheumatoid Arthritis",
+        "rx_drugs": [("Methotrexate", "15mg", "once weekly Tuesday"), ("Folic Acid", "5mg", "weekly Friday"), ("Hydroxychloroquine", "200mg", "1 tab BD")],
+        "rx_advice": "Monitor liver enzymes every 8 weeks; annual retinal screening.",
+        "lab_panel": "Autoimmune Inflammatory Arthritis Panel",
+        "lab_values": [("Hemoglobin", 10.6, "13.0-17.0", "g/dL", "LOW"), ("Platelets", 448.0, "150.0-400.0", "10^3/uL", "HIGH"), ("ALT (SGPT)", 38.0, "7.0-56.0", "U/L", "NORMAL")],
+        "img_modality": "Bilateral Hand & Wrist X-Ray",
+        "img_style": "xr_ra_erosion",
+        "img_finding": "Periarticular osteopenia with symmetric MCP/PIP joint space narrowing and marginal carpal bone erosions.",
+        "tri_paraphrase": "inflammatory polyarthritis methotrexate hydroxychloroquine anemia of chronic disease and marginal carpal erosions x-ray",
+        "dual_paraphrase": "weekly methotrexate folic acid hydroxychloroquine slip with low hemoglobin 10.6 and thrombocytosis",
+        "noisy_query": "methotrexte hydrochloroquine rheumatoid mcp erosions",
+    },
+    {
+        "phenotype_id": "rheu_gout",
+        "category": "rheumatology",
+        "condition": "Chronic Tophaceous Gouty Arthropathy",
+        "rx_drugs": [("Febuxostat", "40mg", "1 tab OD"), ("Colchicine", "0.5mg", "1 tab BD flare"), ("Etoricoxib", "60mg", "1 tab OD x 5 days")],
+        "rx_advice": "Avoid purine-rich organ meats and alcohol; increase fluids.",
+        "lab_panel": "Urate & Renal Joint Profile",
+        "lab_values": [("Uric Acid", 10.4, "3.5-7.2", "mg/dL", "HIGH"), ("Serum Creatinine", 1.44, "0.60-1.20", "mg/dL", "HIGH"), ("White Blood Cell Count (WBC)", 12.1, "4.0-11.0", "10^3/uL", "HIGH")],
+        "img_modality": "First MTP Foot X-Ray",
+        "img_style": "xr_gout_mtp",
+        "img_finding": "Punched-out juxta-articular erosions with overhanging Martel edge at first MTP joint and dense periarticular tophus.",
+        "tri_paraphrase": "acute podagra hyperuricemia urate-lowering febuxostat colchicine and punched-out mtp erosion foot radiograph",
+        "dual_paraphrase": "febuxostat colchicine etoricoxib therapy with uric acid 10.4 and mild creatinine rise",
+        "noisy_query": "febuxostt colchcine tophus uric acid 10.4",
+    },
+    {
+        "phenotype_id": "rheu_oa",
+        "category": "rheumatology",
+        "condition": "Advanced Bilateral Knee Osteoarthritis",
+        "rx_drugs": [("Glucosamine", "1500mg", "1 tab OD"), ("Duloxetine", "30mg", "1 cap OD"), ("Topical Diclofenac", "1%", "apply BD knee")],
+        "rx_advice": "Quadriceps isometric strengthening; avoid prolonged squatting.",
+        "lab_panel": "Degenerative Joint Safety Baseline",
+        "lab_values": [("Hemoglobin", 13.5, "13.0-17.0", "g/dL", "NORMAL"), ("Serum Creatinine", 0.88, "0.60-1.20", "mg/dL", "NORMAL"), ("Uric Acid", 5.4, "3.5-7.2", "mg/dL", "NORMAL")],
+        "img_modality": "Standing Knee AP X-Ray",
+        "img_style": "xr_oa_joint",
+        "img_finding": "Severe medial tibiofemoral joint-space narrowing with subchondral sclerosis, osteophytes, and subchondral cysts.",
+        "tri_paraphrase": "degenerative knee pain duloxetine topical nsaid normal inflammatory labs and medial joint narrowing osteophytes x-ray",
+        "dual_paraphrase": "duloxetine glucosamine topical diclofenac prescription with preserved renal creatinine",
+        "noisy_query": "osteophytes tibiofemoral duloxetne knee osteoarthritis",
+    },
+    {
+        "phenotype_id": "rheu_axspa",
+        "category": "rheumatology",
+        "condition": "Axial Spondyloarthritis with Sacroiliitis",
+        "rx_drugs": [("Sulfasalazine", "500mg", "1 tab BD"), ("Naproxen", "500mg", "1 tab BD after food"), ("Pantoprazole", "40mg", "1 tab OD")],
+        "rx_advice": "Daily spinal extension physiotherapy; monitor morning stiffness.",
+        "lab_panel": "Axial Inflammatory Profile",
+        "lab_values": [("Hemoglobin", 11.9, "13.0-17.0", "g/dL", "LOW"), ("White Blood Cell Count (WBC)", 10.8, "4.0-11.0", "10^3/uL", "NORMAL"), ("Platelets", 385.0, "150.0-400.0", "10^3/uL", "NORMAL")],
+        "img_modality": "Pelvis & SI Joint X-Ray",
+        "img_style": "xr_sacroiliitis",
+        "img_finding": "Bilateral Grade III sacroiliac joint sclerosis, subchondral irregularity, and partial ankylosing bridging.",
+        "tri_paraphrase": "inflammatory back stiffness sulfasalazine naproxen mild anemia and bilateral sacroiliac sclerosis pelvis x-ray",
+        "dual_paraphrase": "sulfasalazine naproxen pantoprazole regimen with borderline anemia 11.9",
+        "noisy_query": "sulfasalazne naproxen sacroilitis pelvis xray",
+    },
+    # ---- GASTROENTEROLOGY (4) ----
+    {
+        "phenotype_id": "gi_panc",
+        "category": "gastroenterology",
+        "condition": "Acute Interstitial Pancreatitis",
+        "rx_drugs": [("Tramadol", "50mg", "1 tab SOS severe pain"), ("Pantoprazole", "40mg", "IV/oral OD"), ("Ondansetron", "4mg", "1 tab TDS")],
+        "rx_advice": "NPO with IV crystalloid resuscitation initially; strict alcohol cessation.",
+        "lab_panel": "Acute Pancreatic & Metabolic Panel",
+        "lab_values": [("White Blood Cell Count (WBC)", 16.5, "4.0-11.0", "10^3/uL", "HIGH"), ("Triglycerides", 580.0, "0.0-150.0", "mg/dL", "HIGH"), ("Fasting Blood Sugar (FBS)", 184.0, "70.0-99.0", "mg/dL", "HIGH")],
+        "img_modality": "Abdominal Pancreatic US",
+        "img_style": "us_pancreatitis",
+        "img_finding": "Diffusely bulky hypoechoic edematous pancreas with indistinct margins and anterior peripancreatic fluid streak.",
+        "tri_paraphrase": "epigastric pancreatitis hypertriglyceridemia leukocytosis analgesia antiemetic and bulky edematous pancreas ultrasound",
+        "dual_paraphrase": "tramadol pantoprazole ondansetron slip with triglycerides 580 and wbc 16.5",
+        "noisy_query": "pancreatits triglycrides 580 tramadl pancreas edma",
+    },
+    {
+        "phenotype_id": "gi_app",
+        "category": "gastroenterology",
+        "condition": "Acute Uncomplicated Appendicitis",
+        "rx_drugs": [("Ceftriaxone", "1g", "IV BD"), ("Metronidazole", "500mg", "IV TDS"), ("Paracetamol", "650mg", "1 tab TDS")],
+        "rx_advice": "Nil per oral pending laparoscopic surgical assessment.",
+        "lab_panel": "Acute Abdomen Infection Count",
+        "lab_values": [("White Blood Cell Count (WBC)", 15.8, "4.0-11.0", "10^3/uL", "HIGH"), ("Neutrophils", 82.0, "40.0-70.0", "%", "HIGH"), ("Hemoglobin", 13.7, "13.0-17.0", "g/dL", "NORMAL")],
+        "img_modality": "Right Iliac Fossa Ultrasound",
+        "img_style": "us_appendicitis",
+        "img_finding": "Non-compressible dilated tubular appendix (10 mm) with targetoid wall thickening and surrounding echogenic fat.",
+        "tri_paraphrase": "right lower quadrant infection ceftriaxone metronidazole neutrophilia and non-compressible dilated appendix ultrasound",
+        "dual_paraphrase": "ceftriaxone metronidazole antibiotics paired with wbc 15.8 and 82% neutrophils",
+        "noisy_query": "ceftriaxne metronidazle apendicitis targetoid",
+    },
+    {
+        "phenotype_id": "gi_ibd",
+        "category": "gastroenterology",
+        "condition": "Active Ileocolonic Crohn Flare",
+        "rx_drugs": [("Mesalamine", "1200mg", "2 tab OD"), ("Budesonide", "9mg", "1 cap OD ileal-release"), ("Azathioprine", "50mg", "1 tab OD")],
+        "rx_advice": "Low-residue nutrition during flare; watch for persistent bloody stools.",
+        "lab_panel": "Inflammatory Bowel Profile",
+        "lab_values": [("Hemoglobin", 9.8, "13.0-17.0", "g/dL", "LOW"), ("Platelets", 470.0, "150.0-400.0", "10^3/uL", "HIGH"), ("White Blood Cell Count (WBC)", 12.6, "4.0-11.0", "10^3/uL", "HIGH")],
+        "img_modality": "Bowel Wall Ultrasound",
+        "img_style": "us_bowel_thick",
+        "img_finding": "Circumferential terminal ileal wall thickening (6.5 mm) with loss of wall stratification and mesenteric creeping fat.",
+        "tri_paraphrase": "crohn ileitis mesalamine budesonide azathioprine anemia thrombocytosis and thickened terminal ileum ultrasound",
+        "dual_paraphrase": "mesalamine budesonide azathioprine treatment with hemoglobin 9.8 and platelets 470",
+        "noisy_query": "mesalamne azathioprne crohn ileal thickening",
+    },
+    {
+        "phenotype_id": "gi_divert",
+        "category": "gastroenterology",
+        "condition": "Left Sigmoid Acute Diverticulitis",
+        "rx_drugs": [("Ciprofloxacin", "500mg", "1 tab BD x 7 days"), ("Metronidazole", "400mg", "1 tab TDS x 7 days"), ("Drotaverine", "40mg", "1 tab BD")],
+        "rx_advice": "Clear liquid diet 48h then gradual soluble fiber; report fever spike.",
+        "lab_panel": "Colonic Inflammatory Panel",
+        "lab_values": [("White Blood Cell Count (WBC)", 14.9, "4.0-11.0", "10^3/uL", "HIGH"), ("Neutrophils", 79.0, "40.0-70.0", "%", "HIGH"), ("Serum Creatinine", 0.96, "0.60-1.20", "mg/dL", "NORMAL")],
+        "img_modality": "Abdominal Colon Ultrasound",
+        "img_style": "us_diverticulitis",
+        "img_finding": "Segmental hypoechoic sigmoid colon wall thickening with inflamed echogenic diverticular outpouching.",
+        "tri_paraphrase": "left iliac colitis ciprofloxacin metronidazole neutrophilic leukocytosis and sigmoid diverticular wall thickening ultrasound",
+        "dual_paraphrase": "ciprofloxacin metronidazole antispasmodic regimen with wbc 14.9 and neutrophils 79",
+        "noisy_query": "ciprofloxacn diverticulits sigmoid thickening wbc",
+    },
+    # ---- INFECTIOUS DISEASES (4) ----
+    {
+        "phenotype_id": "inf_tb",
+        "category": "infectious",
+        "condition": "Pulmonary Apical Tuberculosis Cavitation",
+        "rx_drugs": [("Rifampicin", "600mg", "1 cap OD fasting"), ("Isoniazid", "300mg", "1 tab OD"), ("Ethambutol", "800mg", "1 tab OD")],
+        "rx_advice": "Airborne isolation counseling; monthly liver function monitoring.",
+        "lab_panel": "Mycobacterial & Hepatic Safety Panel",
+        "lab_values": [("White Blood Cell Count (WBC)", 11.9, "4.0-11.0", "10^3/uL", "HIGH"), ("Hemoglobin", 10.9, "13.0-17.0", "g/dL", "LOW"), ("ALT (SGPT)", 44.0, "7.0-56.0", "U/L", "NORMAL")],
+        "img_modality": "Chest X-Ray PA View",
+        "img_style": "cxr_tb_cavity",
+        "img_finding": "Thick-walled right upper-lobe apical cavitary lesion with surrounding fibronodular opacities.",
+        "tri_paraphrase": "pulmonary tuberculosis rifampicin isoniazid anemia and right apical cavitary chest x-ray",
+        "dual_paraphrase": "rifampicin isoniazid ethambutol regimen with hemoglobin 10.9 and elevated wbc",
+        "noisy_query": "rifampicn isoniazd apical cavity tuberculoss",
+    },
+    {
+        "phenotype_id": "inf_pyelo",
+        "category": "infectious",
+        "condition": "Acute Unilateral Pyelonephritis",
+        "rx_drugs": [("Ciprofloxacin", "500mg", "1 tab BD x 10 days"), ("Paracetamol", "650mg", "1 tab TDS fever"), ("Flavoxate", "200mg", "1 tab BD dysuria")],
+        "rx_advice": "Urine culture follow-up after antibiotic completion; oral fluids.",
+        "lab_panel": "Sepsis & Renal Parenchymal Panel",
+        "lab_values": [("White Blood Cell Count (WBC)", 18.6, "4.0-11.0", "10^3/uL", "HIGH"), ("Neutrophils", 86.0, "40.0-70.0", "%", "HIGH"), ("Serum Creatinine", 1.52, "0.60-1.20", "mg/dL", "HIGH")],
+        "img_modality": "Renal Ultrasound",
+        "img_style": "us_pyelonephritis",
+        "img_finding": "Unilaterally swollen left kidney with focal hypoechoic wedges and loss of corticomedullary contrast.",
+        "tri_paraphrase": "upper urinary sepsis fluoroquinolone neutrophilia and focal wedge renal cortical swelling ultrasound",
+        "dual_paraphrase": "ciprofloxacin flavoxate prescription with wbc 18.6 neutrophils 86 and creatinine 1.52",
+        "noisy_query": "pyelonephrits ciprofloxacn neutrophls renal wedge",
+    },
+    {
+        "phenotype_id": "inf_abscess",
+        "category": "infectious",
+        "condition": "Amoebic Right Lobe Liver Abscess",
+        "rx_drugs": [("Metronidazole", "750mg", "1 tab TDS x 10 days"), ("Diloxanide", "500mg", "1 tab TDS x 10 days"), ("Paracetamol", "500mg", "1 tab TDS")],
+        "rx_advice": "Follow-up hepatic ultrasound at day 7; monitor right subcostal pain.",
+        "lab_panel": "Hepatic Infection Profile",
+        "lab_values": [("White Blood Cell Count (WBC)", 19.2, "4.0-11.0", "10^3/uL", "HIGH"), ("ALT (SGPT)", 92.0, "7.0-56.0", "U/L", "HIGH"), ("Total Bilirubin", 1.9, "0.2-1.2", "mg/dL", "HIGH")],
+        "img_modality": "Hepatobiliary Ultrasound",
+        "img_style": "us_liver_abscess",
+        "img_finding": "Well-demarcated solitary round hypoechoic right hepatic lobe abscess cavity (6.8 cm) with distal acoustic enhancement.",
+        "tri_paraphrase": "hepatic abscess metronidazole diloxanide leukocytosis transaminitis and solitary right lobe liver cavity ultrasound",
+        "dual_paraphrase": "metronidazole diloxanide regimen paired with wbc 19.2 and alt 92",
+        "noisy_query": "metronidazle liver absces hypoechoic wbc 19.2",
+    },
+    {
+        "phenotype_id": "inf_malaria",
+        "category": "infectious",
+        "condition": "Severe Febrile Malaria with Splenomegaly",
+        "rx_drugs": [("Artesunate", "120mg", "IV 0/12/24h protocol"), ("Doxycycline", "100mg", "1 cap BD x 7 days"), ("Ondansetron", "4mg", "1 tab BD")],
+        "rx_advice": "Daily parasite smear & hematocrit checks; monitor urine color.",
+        "lab_panel": "Febrile Hemolysis & Platelet Count",
+        "lab_values": [("Hemoglobin", 8.4, "13.0-17.0", "g/dL", "LOW"), ("Platelets", 68.0, "150.0-400.0", "10^3/uL", "LOW"), ("Total Bilirubin", 3.1, "0.2-1.2", "mg/dL", "HIGH")],
+        "img_modality": "Abdominal Splenic Ultrasound",
+        "img_style": "us_malaria_spleen",
+        "img_finding": "Congested enlarged spleen (15.2 cm) with mild periportal brightness and normal biliary tract.",
+        "tri_paraphrase": "antimalarial artesunate doxycycline hemolytic anemia thrombocytopenia hyperbilirubinemia and congested splenomegaly ultrasound",
+        "dual_paraphrase": "artesunate doxycycline prescription with hemoglobin 8.4 platelets 68 and bilirubin 3.1",
+        "noisy_query": "artesunte doxycyclne hemoglobn 8.4 splenomegali",
+    },
+    # ---- UROLOGY (4) ----
+    {
+        "phenotype_id": "uro_bph",
+        "category": "urology",
+        "condition": "Benign Prostatic Hyperplasia Retention",
+        "rx_drugs": [("Tamsulosin", "0.4mg", "1 cap HS"), ("Finasteride", "5mg", "1 tab OD"), ("Solifenacin", "5mg", "1 tab OD")],
+        "rx_advice": "Avoid evening anticholinergics/decongestants; double-voiding habit.",
+        "lab_panel": "Lower Urinary Obstruction Panel",
+        "lab_values": [("Serum Creatinine", 1.24, "0.60-1.20", "mg/dL", "HIGH"), ("Blood Urea Nitrogen (BUN)", 24.0, "7.0-20.0", "mg/dL", "HIGH"), ("Estimated GFR (eGFR)", 62.0, "90.0-120.0", "mL/min/1.73m2", "LOW")],
+        "img_modality": "Pelvic & Prostatic Ultrasound",
+        "img_style": "us_bph_prostate",
+        "img_finding": "Enlarged prostate (58 mL) with intravesical prostatic protrusion and thickened trabeculated bladder wall.",
+        "tri_paraphrase": "prostate outflow obstruction alpha blocker 5-ari finasteride mild azotemia and intravesical protrusion pelvic ultrasound",
+        "dual_paraphrase": "tamsulosin finasteride solifenacin therapy with creatinine 1.24 and bun 24",
+        "noisy_query": "finasterde tamsulsin prostatic protrusion bladder",
+    },
+    {
+        "phenotype_id": "uro_adpkd",
+        "category": "urology",
+        "condition": "Autosomal Dominant Polycystic Kidneys",
+        "rx_drugs": [("Tolvaptan", "30mg", "1 tab AM / 15mg PM"), ("Ramipril", "5mg", "1 tab OD"), ("Sodium Citrate", "1g", "1 tab BD")],
+        "rx_advice": "High water intake throughout day; monthly liver enzyme safety test.",
+        "lab_panel": "Cystic Nephropathy Panel",
+        "lab_values": [("Serum Creatinine", 2.38, "0.60-1.20", "mg/dL", "HIGH"), ("Estimated GFR (eGFR)", 29.0, "90.0-120.0", "mL/min/1.73m2", "LOW"), ("Serum Potassium", 4.6, "3.5-5.0", "mEq/L", "NORMAL")],
+        "img_modality": "Renal Polycystic Ultrasound",
+        "img_style": "us_adpkd_cysts",
+        "img_finding": "Bilateral markedly enlarged kidneys replaced by innumerable thin-walled anechoic cortical cysts of varying size.",
+        "tri_paraphrase": "polycystic kidney progression tolvaptan v2 antagonist ramipril reduced egfr and bilateral multiple renal cysts ultrasound",
+        "dual_paraphrase": "tolvaptan ramipril prescription paired with creatinine 2.38 and egfr 29",
+        "noisy_query": "tolvaptn polycystic kidney cysts egfr 29",
+    },
+    {
+        "phenotype_id": "uro_vesical",
+        "category": "urology",
+        "condition": "Large Vesical Bladder Calculus",
+        "rx_drugs": [("Potassium Citrate", "1080mg", "1 tab TDS"), ("Ofloxacin", "200mg", "1 tab BD x 5 days"), ("Drotaverine", "40mg", "1 tab SOS")],
+        "rx_advice": "Strain urine; urology cystolithotripsy follow-up scheduled.",
+        "lab_panel": "Bladder Calculus Urine Profile",
+        "lab_values": [("Uric Acid", 9.1, "3.5-7.2", "mg/dL", "HIGH"), ("White Blood Cell Count (WBC)", 11.6, "4.0-11.0", "10^3/uL", "HIGH"), ("Serum Creatinine", 1.12, "0.60-1.20", "mg/dL", "NORMAL")],
+        "img_modality": "Pelvic Bladder Ultrasound",
+        "img_style": "us_vesical_stone",
+        "img_finding": "Solitary mobile 18 mm echogenic calculus inside urinary bladder lumen casting broad posterior acoustic shadow.",
+        "tri_paraphrase": "urinary bladder stone alkalinization potassium citrate ofloxacin hyperuricemia and intravesical shadowing calculus ultrasound",
+        "dual_paraphrase": "potassium citrate ofloxacin therapy with uric acid 9.1 and mild leukocytosis",
+        "noisy_query": "ofloxacn vesical stone bladder calculus uric acid",
+    },
+    {
+        "phenotype_id": "uro_retention",
+        "category": "urology",
+        "condition": "Atonic Bladder Post-Void Retention",
+        "rx_drugs": [("Bethanechol", "25mg", "1 tab TDS before food"), ("Silodosin", "8mg", "1 cap OD"), ("Nitrofurantoin", "100mg", "1 cap BD")],
+        "rx_advice": "Timed voiding every 3 hours; clean intermittent catheterization training.",
+        "lab_panel": "Voiding Retention Safety Panel",
+        "lab_values": [("Blood Urea Nitrogen (BUN)", 28.0, "7.0-20.0", "mg/dL", "HIGH"), ("Serum Sodium", 137.0, "135.0-145.0", "mEq/L", "NORMAL"), ("White Blood Cell Count (WBC)", 12.9, "4.0-11.0", "10^3/uL", "HIGH")],
+        "img_modality": "Pre/Post-Void Pelvic US",
+        "img_style": "us_distended_bladder",
+        "img_finding": "Severely overdistended smooth-walled anechoic urinary bladder containing 640 mL post-void residual volume.",
+        "tri_paraphrase": "detrusor underactivity cholinergic bethanechol silodosin bladder retention and post-void distended bladder ultrasound",
+        "dual_paraphrase": "bethanechol silodosin nitrofurantoin regimen with elevated bun 28 and wbc 12.9",
+        "noisy_query": "bethanechl silodosn bladder retention bun 28",
+    },
+    # ---- ORTHOPEDICS (4) ----
+    {
+        "phenotype_id": "ort_radius",
+        "category": "orthopedics",
+        "condition": "Distal Radius Colles Fracture",
+        "rx_drugs": [("Aceclofenac", "100mg", "1 tab BD after food"), ("Calcium Carbonate", "500mg", "1 tab BD"), ("Pantoprazole", "40mg", "1 tab OD")],
+        "rx_advice": "Below-elbow slab elevation; active finger ROM exercises daily.",
+        "lab_panel": "Trauma Pre-Cast Safety Panel",
+        "lab_values": [("Hemoglobin", 13.9, "13.0-17.0", "g/dL", "NORMAL"), ("Platelets", 240.0, "150.0-400.0", "10^3/uL", "NORMAL"), ("Serum Creatinine", 0.86, "0.60-1.20", "mg/dL", "NORMAL")],
+        "img_modality": "Wrist & Forearm AP/Lat X-Ray",
+        "img_style": "xr_radius_fx",
+        "img_finding": "Transverse metaphyseal fracture of distal radius with dorsal cortical comminution and apex-volar angulation.",
+        "tri_paraphrase": "colles wrist fracture aceclofenac calcium immobilization and dorsal distal radius cortical break x-ray",
+        "dual_paraphrase": "aceclofenac calcium carbonate pantoprazole prescription with normal trauma baseline",
+        "noisy_query": "aceclofenc colles distal radius fracture xray",
+    },
+    {
+        "phenotype_id": "ort_lumbar",
+        "category": "orthopedics",
+        "condition": "Lumbar L4-L5 Disc Degeneration",
+        "rx_drugs": [("Pregabalin", "75mg", "1 cap HS"), ("Thiocolchicoside", "4mg", "1 tab BD"), ("Etoricoxib", "60mg", "1 tab OD")],
+        "rx_advice": "Core stabilization physiotherapy; avoid heavy forward flexion lifting.",
+        "lab_panel": "Neuropathic Back Pain Baseline",
+        "lab_values": [("Fasting Blood Sugar (FBS)", 94.0, "70.0-99.0", "mg/dL", "NORMAL"), ("Serum Creatinine", 0.91, "0.60-1.20", "mg/dL", "NORMAL"), ("ALT (SGPT)", 26.0, "7.0-56.0", "U/L", "NORMAL")],
+        "img_modality": "Lumbar Spine Lateral X-Ray",
+        "img_style": "xr_lumbar_disc",
+        "img_finding": "Loss of lumbar lordosis with marked L4-L5 intervertebral disc space collapse and anterior marginal osteophyte lipping.",
+        "tri_paraphrase": "sciatica neuropathic backache pregabalin muscle relaxant and l4-l5 intervertebral disc narrowing lumbar x-ray",
+        "dual_paraphrase": "pregabalin thiocolchicoside etoricoxib slip with normal metabolic safety panel",
+        "noisy_query": "pregabaln thiocolchicosde lumbar disc l4-l5",
+    },
+    {
+        "phenotype_id": "ort_hip",
+        "category": "orthopedics",
+        "condition": "Osteoporotic Femoral Neck Fracture",
+        "rx_drugs": [("Alendronate", "70mg", "once weekly fasting upright"), ("Cholecalciferol", "60000IU", "1 cap weekly"), ("Tramadol", "50mg", "1 tab BD pain")],
+        "rx_advice": "Strict fall-prevention home proofing; remain upright 30 min post-bisphosphonate.",
+        "lab_panel": "Fragility Fracture Surgical Panel",
+        "lab_values": [("Hemoglobin", 10.4, "13.0-17.0", "g/dL", "LOW"), ("Serum Potassium", 3.4, "3.5-5.0", "mEq/L", "LOW"), ("Serum Creatinine", 1.05, "0.60-1.20", "mg/dL", "NORMAL")],
+        "img_modality": "Pelvis & Hip AP X-Ray",
+        "img_style": "xr_hip_fx",
+        "img_finding": "Displaced subcapital right femoral neck cortical disruption with osteopenic trabecular thinning.",
+        "tri_paraphrase": "fragility hip break bisphosphonate alendronate vitamin d mild anemia and femoral neck cortical break x-ray",
+        "dual_paraphrase": "alendronate cholecalciferol tramadol prescription with hemoglobin 10.4 and hypokalemia 3.4",
+        "noisy_query": "alendronate femoral neck fractre osteoporosis",
+    },
+    {
+        "phenotype_id": "ort_clavicle",
+        "category": "orthopedics",
+        "condition": "Mid-Shaft Clavicular Fracture",
+        "rx_drugs": [("Paracetamol", "650mg", "1 tab TDS"), ("Serratiopeptidase", "10mg", "1 tab BD"), ("Aceclofenac", "100mg", "1 tab BD")],
+        "rx_advice": "Broad-arm sling for 4 weeks; neurovascular check of radial pulse.",
+        "lab_panel": "Orthopedic Injury Workup",
+        "lab_values": [("White Blood Cell Count (WBC)", 9.4, "4.0-11.0", "10^3/uL", "NORMAL"), ("Hemoglobin", 14.1, "13.0-17.0", "g/dL", "NORMAL"), ("Platelets", 268.0, "150.0-400.0", "10^3/uL", "NORMAL")],
+        "img_modality": "Clavicle & Shoulder AP X-Ray",
+        "img_style": "xr_clavicle_fx",
+        "img_finding": "Overriding mid-third clavicular shaft fracture with 1.5 cm superior fragment displacement and intact glenoid.",
+        "tri_paraphrase": "shoulder trauma clavicle break sling analgesia and overriding mid-shaft clavicular fracture x-ray",
+        "dual_paraphrase": "paracetamol serratiopeptidase aceclofenac therapy with normal blood counts",
+        "noisy_query": "serratiopeptidse clavicular fractre mid-shaft",
+    },
 ]
 
 FIRST_NAMES = [
@@ -523,10 +890,18 @@ def render_lab_image(path: Path, phen: dict, pid: str, pname: str, rdate: str, l
         draw.line([(20, 80), (w - 20, 80)], fill=(20, 20, 20), width=3)
         draw.text((24, 24), f"CENTRAL CLINICAL DIAGNOSTICS - {phen['lab_panel']}", fill=(15, 15, 15), font=f_hdr)
         draw.text((24, 52), f"Pt Name: {pname} | Lab Ref: {pid} | Date: {rdate}", fill=(50, 50, 50), font=f_reg)
-    else:
+    elif layout_idx == 2:
         draw.rectangle([(16, 16), (w - 16, 720)], outline=(90, 90, 95), width=2)
         draw.text((30, 30), f"BIOCHEMISTRY & HEMATOLOGY REPORT ({phen['lab_panel']})", fill=(20, 20, 20), font=f_b)
         draw.text((30, 56), f"Chart: {pid} / {pname} / {rdate}", fill=(60, 60, 60), font=f_reg)
+    elif layout_idx == 3:
+        draw.rectangle([(16, 16), (w - 16, 86)], fill=(236, 248, 242), outline=(22, 101, 52))
+        draw.text((28, 26), f"METRO REFERENCE LAB SERVICES :: {phen['lab_panel'].upper()}", fill=(20, 83, 45), font=f_hdr)
+        draw.text((28, 56), f"MRN: {pid}  |  Subject: {pname}  |  Verified: {rdate}", fill=(40, 50, 45), font=f_reg)
+    else:
+        draw.rectangle([(16, 16), (w - 16, 88)], fill=(248, 244, 234), outline=(146, 64, 14))
+        draw.text((28, 28), f"REGIONAL HEALTH PATHOLOGY NETWORK - {phen['lab_panel']}", fill=(120, 53, 15), font=f_hdr)
+        draw.text((28, 58), f"Visit ID: {pid}  ::  Patient: {pname}  ::  Date: {rdate}", fill=(55, 50, 45), font=f_reg)
 
     y = 122
     draw.text((28, y), "Test Parameter", fill=(10, 10, 10), font=f_b)
@@ -626,6 +1001,13 @@ def render_diagnostic_image(path: Path, img_style: str, seed_val: int):
             heart = ellipse_mask(-0.10, 0.22, 0.24, 0.26)
             canvas[heart] = 192.0
             canvas += 55.0 * soft_blob(-0.22, 0.06, 0.09, 0.09)
+        elif img_style == "cxr_tb_cavity":
+            heart = ellipse_mask(-0.06, 0.22, 0.20, 0.23)
+            canvas[heart] = 185.0
+            rim = ellipse_mask(0.32, -0.34, 0.14, 0.12)
+            cav = ellipse_mask(0.32, -0.34, 0.07, 0.06)
+            canvas[rim] = 195.0
+            canvas[cav] = 14.0
         else:  # cxr_normal_aorta
             heart = ellipse_mask(-0.07, 0.23, 0.22, 0.24)
             canvas[heart] = 188.0
@@ -643,6 +1025,97 @@ def render_diagnostic_image(path: Path, img_style: str, seed_val: int):
         exposure_shift = np_rng.uniform(-10.0, 10.0)
         noise = np_rng.normal(0.0, 8.0, size=(S, S)).astype(np.float32)
         arr = np.clip(canvas + exposure_shift + noise, 0, 255).astype(np.uint8)
+    elif img_style.startswith(("ct_", "mri_")):
+        # Brain CT / MRI axial cranium + parenchyma + pathology signature
+        canvas = np.full((S, S), 10.0, dtype=np.float32)
+        skull = ellipse_mask(0.0, 0.0, 0.78, 0.88)
+        brain = ellipse_mask(0.0, 0.0, 0.68, 0.78)
+        if img_style.startswith("ct_"):
+            canvas[skull] = 235.0
+            canvas[brain] = 88.0
+            vent = (ellipse_mask(-0.08, -0.06, 0.06, 0.14) | ellipse_mask(0.08, -0.06, 0.06, 0.14)) & brain
+            canvas[vent] = 28.0
+            if img_style == "ct_infarct_mca":
+                wedge = (nx < -0.18) & (np.abs(ny) < 0.42) & brain
+                canvas[wedge] = 44.0
+            elif img_style == "ct_hemorrhage":
+                clot = ellipse_mask(0.26, -0.02, 0.16, 0.21) & brain
+                edema = ellipse_mask(0.26, -0.02, 0.26, 0.30) & brain & (~clot)
+                canvas[edema] = 56.0
+                canvas[clot] = 245.0
+        else:
+            canvas[skull] = 48.0
+            canvas[brain] = 112.0
+            vent = (ellipse_mask(-0.07, -0.05, 0.05, 0.13) | ellipse_mask(0.07, -0.05, 0.05, 0.13)) & brain
+            canvas[vent] = 35.0
+            if img_style == "mri_demyelination":
+                for px, py in [(-0.18, -0.18), (0.19, -0.15), (-0.20, 0.12), (0.17, 0.18), (-0.14, 0.02)]:
+                    plaque = ellipse_mask(px, py, 0.07, 0.04) & brain
+                    canvas[plaque] = 225.0
+            elif img_style == "mri_glioma":
+                ring = ellipse_mask(0.32, 0.18, 0.17, 0.15) & brain
+                core = ellipse_mask(0.32, 0.18, 0.09, 0.08) & brain
+                canvas[ring] = 232.0
+                canvas[core] = 38.0
+        exposure_shift = np_rng.uniform(-8.0, 8.0)
+        noise = np_rng.normal(0.0, 7.0, size=(S, S)).astype(np.float32)
+        arr = np.clip(canvas + exposure_shift + noise, 0, 255).astype(np.uint8)
+    elif img_style.startswith("xr_"):
+        # Musculoskeletal radiograph bone cortex + joint space + arthropathy features
+        canvas = np.full((S, S), 28.0, dtype=np.float32)
+        if img_style == "xr_ra_erosion":
+            for bx in (-0.42, -0.14, 0.14, 0.42):
+                prox = (np.abs(nx - bx) < 0.08) & (ny > 0.05) & (ny < 0.72)
+                dist = (np.abs(nx - bx) < 0.07) & (ny < -0.04) & (ny > -0.70)
+                canvas[prox | dist] = 175.0
+                erosion = ellipse_mask(bx + 0.06, 0.04, 0.04, 0.04)
+                canvas[erosion] = 45.0
+        elif img_style == "xr_gout_mtp":
+            shaft = (np.abs(nx) < 0.16) & (np.abs(ny) < 0.75) & (np.abs(ny) > 0.06)
+            canvas[shaft] = 195.0
+            tophus = ellipse_mask(0.24, 0.02, 0.14, 0.16)
+            punched = ellipse_mask(0.11, 0.07, 0.06, 0.06)
+            canvas[tophus] = 158.0
+            canvas[punched] = 32.0
+        elif img_style == "xr_oa_joint":
+            femur = (np.abs(nx) < 0.44) & (ny < 0.02) & (ny > -0.75)
+            tibia = (np.abs(nx) < 0.44) & (ny > 0.10) & (ny < 0.75)
+            medial_narrow = (nx < -0.05) & (nx > -0.45) & (ny >= -0.04) & (ny <= 0.16)
+            canvas[femur | tibia] = 192.0
+            canvas[medial_narrow] = 228.0
+        elif img_style == "xr_sacroiliitis":
+            pelvis_l = ellipse_mask(-0.40, 0.08, 0.28, 0.48)
+            pelvis_r = ellipse_mask(0.40, 0.08, 0.28, 0.48)
+            sacrum = (np.abs(nx) < 0.14) & (np.abs(ny) < 0.52)
+            canvas[pelvis_l | pelvis_r | sacrum] = 180.0
+            si_l = (np.abs(nx + 0.16) < 0.05) & (np.abs(ny - 0.05) < 0.28)
+            si_r = (np.abs(nx - 0.16) < 0.05) & (np.abs(ny - 0.05) < 0.28)
+            canvas[si_l | si_r] = 238.0
+        elif img_style == "xr_radius_fx":
+            rad = (np.abs(nx + 0.12) < 0.14) & (ny > 0.05) & (ny < 0.78)
+            dist = (np.abs(nx + 0.06) < 0.16) & (ny < -0.02) & (ny > -0.58)
+            ulna = (np.abs(nx - 0.22) < 0.09) & (np.abs(ny) < 0.72)
+            canvas[rad | dist | ulna] = 200.0
+            fx_gap = (np.abs(ny - 0.01) < 0.03) & (nx < 0.08)
+            canvas[fx_gap] = 24.0
+        elif img_style == "xr_lumbar_disc":
+            for idx_v, vy in enumerate((-0.58, -0.30, -0.02, 0.20, 0.48)):
+                vb = (np.abs(nx) < 0.30) & (np.abs(ny - vy) < 0.10)
+                canvas[vb] = 192.0
+            osteophyte = ellipse_mask(0.32, 0.09, 0.06, 0.04)
+            canvas[osteophyte] = 235.0
+        elif img_style == "xr_hip_fx":
+            acetab = ellipse_mask(-0.18, -0.22, 0.26, 0.26)
+            fem_shaft = (np.abs(nx - 0.20 - 0.25 * ny) < 0.14) & (ny > -0.05) & (ny < 0.75)
+            canvas[acetab | fem_shaft] = 188.0
+            neck_break = (np.abs(nx - 0.04) < 0.04) & (ny > -0.28) & (ny < 0.05)
+            canvas[neck_break] = 20.0
+        else:  # xr_clavicle_fx
+            left_c = (np.abs(ny + 0.28 - 0.15 * nx) < 0.06) & (nx < -0.02) & (nx > -0.78)
+            right_c = (np.abs(ny + 0.14 + 0.15 * nx) < 0.06) & (nx > -0.05) & (nx < 0.78)
+            canvas[left_c | right_c] = 212.0
+        noise = np_rng.normal(0.0, 7.5, size=(S, S)).astype(np.float32)
+        arr = np.clip(canvas + noise, 0, 255).astype(np.uint8)
     else:
         # B-Mode Ultrasound fan sector
         r = np.sqrt(nx ** 2 + (ny + 0.95) ** 2)
@@ -722,6 +1195,61 @@ def render_diagnostic_image(path: Path, img_style: str, seed_val: int):
             canvas[gb_inner] = 18.0
             fluid = (ny > 0.36) & sector
             canvas[fluid] = 22.0
+        elif img_style == "us_pancreatitis":
+            panc = ellipse_mask(0.0, -0.04, 0.44, 0.16) & sector
+            fluid = (ny > 0.15) & (ny < 0.30) & sector
+            canvas[panc] = 44.0
+            canvas[fluid] = 18.0
+        elif img_style == "us_appendicitis":
+            outer = ellipse_mask(0.05, 0.06, 0.18, 0.18) & sector
+            lumen = ellipse_mask(0.05, 0.06, 0.08, 0.08) & sector
+            halo = ellipse_mask(0.05, 0.06, 0.30, 0.28) & sector & (~outer)
+            canvas[halo] = 152.0
+            canvas[outer] = 198.0
+            canvas[lumen] = 16.0
+        elif img_style == "us_bowel_thick":
+            bowel = (np.abs(ny - 0.04) < 0.18) & (np.abs(nx) < 0.46) & sector
+            lumen = (np.abs(ny - 0.04) < 0.05) & (np.abs(nx) < 0.46) & sector
+            canvas[bowel] = 168.0
+            canvas[lumen] = 26.0
+        elif img_style == "us_diverticulitis":
+            colon = ellipse_mask(-0.08, 0.05, 0.30, 0.20) & sector
+            div = ellipse_mask(0.18, -0.06, 0.09, 0.09) & sector
+            canvas[colon] = 48.0
+            canvas[div] = 212.0
+        elif img_style == "us_pyelonephritis":
+            kid = ellipse_mask(-0.06, 0.04, 0.38, 0.24) & sector
+            wedge = (nx > -0.02) & (nx < 0.26) & (np.abs(ny) < 0.16) & sector
+            canvas[kid] = 126.0
+            canvas[wedge] = 42.0
+        elif img_style == "us_liver_abscess":
+            liver = (ny < 0.30) & sector
+            cav = ellipse_mask(0.16, -0.06, 0.18, 0.18) & sector
+            canvas[liver] = 124.0
+            canvas[cav] = 22.0
+        elif img_style == "us_malaria_spleen":
+            spl = ellipse_mask(-0.08, 0.04, 0.42, 0.30) & sector
+            canvas[spl] = 108.0
+        elif img_style == "us_bph_prostate":
+            blad = ellipse_mask(0.0, -0.10, 0.36, 0.24) & sector
+            pros = ellipse_mask(0.0, 0.20, 0.24, 0.18) & sector
+            canvas[blad] = 18.0
+            canvas[pros] = 165.0
+        elif img_style == "us_adpkd_cysts":
+            kid = ellipse_mask(0.0, 0.04, 0.46, 0.30) & sector
+            canvas[kid] = 136.0
+            for cx, cy, cr in [(-0.20, -0.04, 0.08), (0.04, 0.06, 0.10), (0.22, -0.02, 0.09), (-0.08, 0.16, 0.07)]:
+                canvas[ellipse_mask(cx, cy, cr, cr) & sector] = 14.0
+        elif img_style == "us_vesical_stone":
+            blad = ellipse_mask(0.0, -0.06, 0.38, 0.28) & sector
+            stone = ellipse_mask(0.0, 0.06, 0.09, 0.07) & sector
+            shadow = (np.abs(nx) < 0.09) & (ny > 0.10) & sector
+            canvas[blad] = 16.0
+            canvas[stone] = 246.0
+            canvas[shadow] = 12.0
+        elif img_style == "us_distended_bladder":
+            blad = ellipse_mask(0.0, 0.02, 0.50, 0.38) & sector
+            canvas[blad] = 14.0
 
         # Multiplicative ultrasound speckle inside fan
         speckle = np_rng.gamma(shape=14.0, scale=1.0 / 14.0, size=(S, S)).astype(np.float32)
@@ -733,34 +1261,24 @@ def render_diagnostic_image(path: Path, img_style: str, seed_val: int):
 
 def generate_expanded_benchmark_cohort(seed: int = 42, output_dir: Path = BENCHMARK_COHORT_DIR) -> Dict[str, Any]:
     """
-    Generates 60 synthetic patients (180 tri-modal records) across 6 specialties and
-    24 clinical phenotypes, partitioned into patient-disjoint Train (24), Val (12),
-    and Test (24) splits with independent evaluation queries.
+    Generates 192 synthetic patients (576 tri-modal records) across 12 specialties and
+    48 clinical phenotypes (4 patients/phenotype: 2 Train, 1 Val, 1 Test), yielding
+    zero test-patient phenotype collision alongside 72 validation and 144 test queries.
     """
     rng = random.Random(seed)
     output_dir.mkdir(parents=True, exist_ok=True)
     files_dir = output_dir / "files"
     files_dir.mkdir(parents=True, exist_ok=True)
 
-    # Group phenotypes by specialty (4 per specialty)
-    by_spec: Dict[str, List[Dict[str, Any]]] = {}
-    for ph in CLINICAL_PHENOTYPES:
-        by_spec.setdefault(ph["category"], []).append(ph)
-
-    # For each specialty (10 patients total: 4 train, 2 val, 4 test)
-    # Train and Test each cover all 4 distinct phenotypes per specialty!
+    # 48 phenotypes x 4 patients/phenotype = 192 patients (96 train, 48 val, 48 test)
     patient_specs: List[Tuple[str, Dict[str, Any], int]] = []
-    for spec, phs in by_spec.items():
-        shuffled = list(phs)
-        rng.shuffle(shuffled)
-        for i, ph in enumerate(shuffled):
-            patient_specs.append(("train", ph, i))
-        for i in range(2):
-            patient_specs.append(("val", shuffled[i], i))
-        shuffled_test = list(phs)
-        rng.shuffle(shuffled_test)
-        for i, ph in enumerate(shuffled_test):
-            patient_specs.append(("test", ph, i))
+    shuffled_phs = list(CLINICAL_PHENOTYPES)
+    rng.shuffle(shuffled_phs)
+    for ph in shuffled_phs:
+        patient_specs.append(("train", ph, 0))
+        patient_specs.append(("train", ph, 1))
+        patient_specs.append(("val", ph, 0))
+        patient_specs.append(("test", ph, 0))
 
     records: List[Dict[str, Any]] = []
     val_queries: List[Dict[str, Any]] = []
@@ -768,12 +1286,12 @@ def generate_expanded_benchmark_cohort(seed: int = 42, output_dir: Path = BENCHM
 
     noise_tiers = ["clean", "clean", "moderate", "degraded"]
 
-    for p_idx, (split, phen, _) in enumerate(patient_specs, start=1):
+    for p_idx, (split, phen, rep_idx) in enumerate(patient_specs, start=1):
         pid = f"PID-{phen['category'][:4].upper()}-{split[0].upper()}{p_idx:03d}"
         pname = f"{rng.choice(FIRST_NAMES)} {rng.choice(LAST_NAMES)}"
         doctor = rng.choice(DOCTORS)
         month = rng.randint(1, 11)
-        day = rng.randint(1, 27)
+        day = rng.randint(2, 27)
         rx_date = f"2026-{month:02d}-{day:02d}"
         lab_date = f"2026-{month:02d}-{max(1, day - 1):02d}"
         img_date = f"2026-{month:02d}-{max(1, day - 1):02d}"
@@ -781,7 +1299,7 @@ def generate_expanded_benchmark_cohort(seed: int = 42, output_dir: Path = BENCHM
         # Assign OCR/scan quality tiers per modality
         rx_tier = rng.choice(noise_tiers)
         lab_tier = rng.choice(noise_tiers)
-        layout_idx = p_idx % 3
+        layout_idx = (p_idx + rep_idx) % 5
 
         # 1. Handwritten Prescription
         rx_id = f"{pid}_prescription"
@@ -894,20 +1412,31 @@ def generate_expanded_benchmark_cohort(seed: int = 42, output_dir: Path = BENCHM
         }
         records.append(img_rec)
 
-        # Independent queries for Validation (18) and Test (60)
+        # Multi-variant independent queries for Validation (72) and Test (144 per seed)
+        lead_drug = phen["rx_drugs"][0][0].lower()
+        abn_lab = next((t.lower() for t, _, _, _, fl in jittered_vals if fl in ("HIGH", "LOW")), phen["lab_values"][0][0].lower())
+        tri_variants = [
+            phen["tri_paraphrase"],
+            f"{phen['condition'].lower()} {lead_drug} {abn_lab} {phen['img_modality'].lower()}",
+        ]
+        dual_variants = [
+            phen["dual_paraphrase"],
+            f"{lead_drug} prescription and abnormal {abn_lab} {phen['lab_panel'].lower()}",
+        ]
+
         if split == "val":
             val_queries.append({
                 "query_id": f"VAL-TRI-{len(val_queries)+1:02d}",
-                "query": phen["tri_paraphrase"],
+                "query": tri_variants[1],
                 "query_type": "tri_modal",
                 "phenotype_id": phen["phenotype_id"],
                 "category": phen["category"],
                 "relevant_ids": [rx_id, lab_id, img_id],
             })
-            if len(val_queries) < 18:
+            if len(val_queries) < 72:
                 val_queries.append({
                     "query_id": f"VAL-DUAL-{len(val_queries)+1:02d}",
-                    "query": phen["dual_paraphrase"],
+                    "query": dual_variants[1],
                     "query_type": "dual_targeted",
                     "phenotype_id": phen["phenotype_id"],
                     "category": phen["category"],
@@ -915,44 +1444,44 @@ def generate_expanded_benchmark_cohort(seed: int = 42, output_dir: Path = BENCHM
                 })
         elif split == "test":
             test_queries.append({
-                "query_id": f"TEST-TRI-{p_idx:02d}",
-                "query": phen["tri_paraphrase"],
+                "query_id": f"TEST-TRI-{p_idx:03d}",
+                "query": rng.choice(tri_variants),
                 "query_type": "tri_modal",
                 "phenotype_id": phen["phenotype_id"],
                 "category": phen["category"],
                 "relevant_ids": [rx_id, lab_id, img_id],
             })
-            if sum(1 for q in test_queries if q["query_type"] == "dual_targeted") < 18:
-                test_queries.append({
-                    "query_id": f"TEST-DUAL-{p_idx:02d}",
-                    "query": phen["dual_paraphrase"],
-                    "query_type": "dual_targeted",
-                    "phenotype_id": phen["phenotype_id"],
-                    "category": phen["category"],
-                    "relevant_ids": [rx_id, lab_id],
-                })
-            if sum(1 for q in test_queries if q["query_type"] == "noisy_abbreviated") < 18:
-                test_queries.append({
-                    "query_id": f"TEST-NOISY-{p_idx:02d}",
-                    "query": phen["noisy_query"],
-                    "query_type": "noisy_abbreviated",
-                    "phenotype_id": phen["phenotype_id"],
-                    "category": phen["category"],
-                    "relevant_ids": [rx_id, lab_id, img_id],
-                })
+            test_queries.append({
+                "query_id": f"TEST-DUAL-{p_idx:03d}",
+                "query": rng.choice(dual_variants),
+                "query_type": "dual_targeted",
+                "phenotype_id": phen["phenotype_id"],
+                "category": phen["category"],
+                "relevant_ids": [rx_id, lab_id],
+            })
+            test_queries.append({
+                "query_id": f"TEST-NOISY-{p_idx:03d}",
+                "query": phen["noisy_query"],
+                "query_type": "noisy_abbreviated",
+                "phenotype_id": phen["phenotype_id"],
+                "category": phen["category"],
+                "relevant_ids": [rx_id, lab_id, img_id],
+            })
 
     manifest = {
         "seed": seed,
         "total_patients": len(patient_specs),
         "total_records": len(records),
+        "specialties": len({p["category"] for p in CLINICAL_PHENOTYPES}),
+        "phenotypes": len(CLINICAL_PHENOTYPES),
         "splits": {
             "train": sum(1 for r in records if r["split"] == "train"),
             "val": sum(1 for r in records if r["split"] == "val"),
             "test": sum(1 for r in records if r["split"] == "test"),
         },
         "records": records,
-        "val_queries": val_queries[:18],
-        "test_queries": test_queries[:60],
+        "val_queries": val_queries[:72],
+        "test_queries": test_queries[:144],
     }
 
     manifest_path = output_dir / "expanded_cohort_manifest.json"
@@ -962,9 +1491,19 @@ def generate_expanded_benchmark_cohort(seed: int = 42, output_dir: Path = BENCHM
     return manifest
 
 
-if __name__ == "__main__":
-    m = generate_expanded_benchmark_cohort(seed=42)
+def main():
+    parser = argparse.ArgumentParser(description="Generate reproducible tri-modal synthetic benchmark cohort.")
+    parser.add_argument("--seed", type=int, default=42, help="Random seed for patient, scan noise, and split assignment.")
+    parser.add_argument("--output-dir", type=Path, default=BENCHMARK_COHORT_DIR, help="Output directory for generated cohort files.")
+    args = parser.parse_args()
+
+    m = generate_expanded_benchmark_cohort(seed=args.seed, output_dir=args.output_dir)
     print(
-        f"Generated {m['total_records']} records ({m['total_patients']} patients) | "
+        f"Generated {m['total_records']} records ({m['total_patients']} patients, "
+        f"{m['specialties']} specialties, {m['phenotypes']} phenotypes) | "
         f"Splits={m['splits']} | Val queries={len(m['val_queries'])} | Test queries={len(m['test_queries'])}"
     )
+
+
+if __name__ == "__main__":
+    main()

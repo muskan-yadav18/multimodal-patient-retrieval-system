@@ -335,7 +335,7 @@ def main():
 
     # ---- TAB 4: BENCHMARKS & ABLATIONS ----
     with tab_bench:
-        st.subheader("1. Expanded 180-Record Scientific Benchmark (5 Seeds, Symmetric InfoNCE)")
+        st.subheader("1. Expanded 576-Record Scientific Benchmark (5 Seeds, Symmetric InfoNCE)")
         sci_file = DOCS_DIR / "scientific_benchmark_results.json"
         if sci_file.exists():
             with open(sci_file, "r", encoding="utf-8") as f:
@@ -359,7 +359,7 @@ def main():
 
             cm_res = sci_data.get("cross_modal_pure_pixel_retrieval_5_seeds", {})
             if cm_res:
-                st.markdown("**Zero-Caption Pure-Pixel Multimodal Alignment (24 Unseen Test Patients × 5 Seeds)**")
+                st.markdown("**Zero-Caption Pure-Pixel Multimodal Alignment (48 Unseen Test Patients × 5 Seeds)**")
                 cm_rows = []
                 for enc_name, dirs in cm_res.items():
                     for d_name, vals in dirs.items():

@@ -1,18 +1,20 @@
 """
 Comprehensive Scientific Benchmark & Statistical Validation Suite.
 
-Runs rigorous multi-seed evaluation on the patient-disjoint 180-record cohort:
-  - Validation sweep (18 val queries on 36 val records)
-  - 5-seed Test evaluation (60 held-out test queries on 72 test records)
-  - Six retrieval configurations: Prior Heuristic Baseline, TF-IDF Baseline,
-    BM25 Sparse Baseline, Trained Contrastive Dense-Only (Pure-Pixel & Multimodal),
-    Hybrid Fusion (Calibrated RRF + Convex), and Proposed Clinical Re-Ranked Pipeline
-  - Strict Cross-Modal Retrieval Evaluation (Text->Image & Image->Text with ZERO caption leakage)
-  - Confidence-Aware & Modality-Diversity Ablations + Query-Type Breakdown
-  - Detailed CPU Latency Profiling (50 repetitions/query: mean, median, std, p95, p99)
+Runs reproducible multi-seed evaluation on the patient-disjoint 576-record cohort
+(192 patients, 12 specialties, 48 phenotypes: 96 Train / 48 Val / 48 Test):
+  - Validation sweep (72 val queries on 144 val records)
+  - 5-seed Held-Out Test evaluation (144 test queries x 5 seeds = 720 query runs)
+  - Eleven configurations comparing traditional sparse/dense, contemporary neural
+    models (SPLADE-style sparse expansion, ColBERT-style multi-vector MaxSim,
+    InfoNCE Dense, Hybrid RRF, Standard Cosine MMR), and Proposed Progressive Rerank
+  - Strict Pure-Pixel Cross-Modal Retrieval (Text->Image & Image->Text across 48 unseen patients)
+  - Mechanistic Pure-Pixel vs. Multimodal Diagnostic Analysis (Cosine margin & Dense-Sparse Jaccard/Spearman)
+  - Re-ranker Component Ablations, Query-Type Breakdown, and 1,000-Run CPU Latency Profile
   - Paired Wilcoxon signed-rank tests and 95% bootstrap confidence intervals
 """
 
+import argparse
 import ctypes
 import json
 import os
@@ -22,7 +24,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 import numpy as np
-from scipy.stats import wilcoxon
+from scipy.stats import spearmanr, wilcoxon
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
@@ -30,6 +32,11 @@ from src.build_index import format_record_for_indexing
 from src.config import DOCS_DIR
 from src.datasets.expanded_cohort_generator import generate_expanded_benchmark_cohort
 from src.embeddings.biomed_clip_encoder import MultimodalBiomedCLIPEncoder
+from src.embeddings.contemporary_baselines import (
+    ColBERTLateInteractionEncoder,
+    MMRRerankerBaseline,
+    SPLADESparseExpansionEncoder,
+)
 from src.embeddings.contrastive_aligner import CrossModalContrastiveEncoder
 from src.indexing.faiss_index import FAISSIndexManager
 from src.indexing.keyword_index import BM25KeywordIndex
@@ -141,7 +148,6 @@ def _build_split_indexes(records: List[Dict[str, Any]], dense_encoder: Any, pure
                 hints = [records[i].get("clinical_impression", "") for i in img_indices]
                 i_vecs = dense_encoder.encode_image(img_paths, caption_hints=hints, alpha_vis=0.60)
         else:
-            # Heuristic baseline
             if pure_pixel_images:
                 i_vecs = dense_encoder.encode_image(img_paths, caption_hint=[None] * len(img_paths))
             else:
@@ -152,7 +158,23 @@ def _build_split_indexes(records: List[Dict[str, Any]], dense_encoder: Any, pure
 
     faiss_mgr.add_records(vecs, records)
     bm25_idx.add_records(texts, records)
-    return faiss_mgr, bm25_idx, texts
+    return faiss_mgr, bm25_idx, texts, vecs
+
+
+def _build_splade_index(records: List[Dict[str, Any]], texts: List[str], splade_enc: SPLADESparseExpansionEncoder):
+    vdim = len(splade_enc.lex_vec.vocabulary_)
+    vecs = np.zeros((len(records), vdim), dtype=np.float32)
+    t_idx = [i for i, r in enumerate(records) if r["modality"] != "diagnostic_image"]
+    i_idx = [i for i, r in enumerate(records) if r["modality"] == "diagnostic_image"]
+    if t_idx:
+        tv = splade_enc.encode_text([texts[i] for i in t_idx])
+        for p, i in enumerate(t_idx):
+            vecs[i] = tv[p]
+    if i_idx:
+        iv = splade_enc.encode_image([records[i]["file_path"] for i in i_idx])
+        for p, i in enumerate(i_idx):
+            vecs[i] = iv[p]
+    return vecs
 
 
 def evaluate_split(
@@ -161,76 +183,88 @@ def evaluate_split(
     train_records: List[Dict[str, Any]],
     contrastive_enc: CrossModalContrastiveEncoder,
     heuristic_enc: MultimodalBiomedCLIPEncoder,
-    alpha: float = 0.65,
-    rrf_k: int = 60,
+    splade_enc: SPLADESparseExpansionEncoder = None,
+    colbert_enc: ColBERTLateInteractionEncoder = None,
+    alpha: float = 0.35,
+    rrf_k: int = 40,
     rerank_weights: Dict[str, float] = None,
+    include_diagnostics: bool = False,
 ) -> Dict[str, Any]:
-    # Fit TF-IDF strictly on training texts
     train_texts = [format_record_for_indexing(r) for r in train_records]
-    tfidf_vec = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, max_features=1500)
+    tfidf_vec = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, max_features=2000)
     tfidf_vec.fit(train_texts)
 
-    # Indexes:
-    # 1. Heuristic baseline (pure pixel images)
-    h_faiss, h_bm25, split_texts = _build_split_indexes(records, heuristic_enc, pure_pixel_images=True)
-    # 2. Trained Contrastive (pure pixel images - zero text hints)
-    c_pure_faiss, c_bm25, _ = _build_split_indexes(records, contrastive_enc, pure_pixel_images=True)
-    # 3. Trained Contrastive (multimodal image + impression blend alpha_vis=0.60)
-    c_mm_faiss, _, _ = _build_split_indexes(records, contrastive_enc, pure_pixel_images=False)
+    h_faiss, h_bm25, split_texts, _ = _build_split_indexes(records, heuristic_enc, pure_pixel_images=True)
+    c_pure_faiss, c_bm25, _, pure_doc_vecs = _build_split_indexes(records, contrastive_enc, pure_pixel_images=True)
+    c_mm_faiss, _, _, mm_doc_vecs = _build_split_indexes(records, contrastive_enc, pure_pixel_images=False)
 
+    rec_id_to_pos = {r["record_id"]: idx for idx, r in enumerate(records)}
     doc_tfidf_mat = tfidf_vec.transform(split_texts)
+
+    splade_mat = _build_splade_index(records, split_texts, splade_enc) if splade_enc is not None else None
+    if colbert_enc is not None:
+        cb_vecs, cb_masks = colbert_enc.encode_corpus(records, split_texts)
+    else:
+        cb_vecs, cb_masks = None, None
 
     hybrid_pure = HybridRetriever(c_pure_faiss, c_bm25, default_alpha=alpha, rrf_k=rrf_k)
     hybrid_mm = HybridRetriever(c_mm_faiss, c_bm25, default_alpha=alpha, rrf_k=rrf_k)
     reranker = ClinicalRelevanceReranker(weights=rerank_weights)
+    mmr_reranker = MMRRerankerBaseline(lam=0.70)
 
     methods = [
         "Heuristic Dense Baseline (No Training)",
         "TF-IDF Baseline",
         "Sparse Only (BM25)",
-        "Contrastive Dense (Pure-Pixel Images)",
         "Contrastive Dense (Multimodal Img+Text)",
+        "Contrastive Dense (Pure-Pixel Images)",
         "Hybrid Fusion (Dense Pure-Pixel + BM25)",
-        "Proposed Full Pipeline (Pure-Pixel + Rerank)",
+        "Hybrid + Standard Cosine MMR",
         "Proposed Full Pipeline (Multimodal + Rerank)",
+        "Proposed Full Pipeline (Pure-Pixel + Rerank)",
     ]
+    if splade_mat is not None:
+        methods.insert(3, "SPLADE Sparse Expansion (Trained)")
+    if cb_vecs is not None:
+        methods.insert(7 if splade_mat is not None else 6, "ColBERT Late-Interaction (MaxSim)")
 
     per_method_metrics: Dict[str, List[Dict[str, float]]] = {m: [] for m in methods}
     per_method_by_type: Dict[str, Dict[str, List[Dict[str, float]]]] = {m: {} for m in methods}
     failure_cases: List[Dict[str, Any]] = []
     success_cases: List[Dict[str, Any]] = []
 
+    # Diagnostic accumulators for Pure-Pixel vs Multimodal mechanism analysis
+    diag_pure_jacc, diag_mm_jacc = [], []
+    diag_pure_rho, diag_mm_rho = [], []
+    diag_pure_margin, diag_mm_margin = [], []
+    diag_pure_img_hit3, diag_mm_img_hit3 = [], []
+
     for q_obj in queries:
         q = q_obj["query"]
         rel_ids = q_obj["relevant_ids"]
         qtype = q_obj.get("query_type", "general")
 
-        # 1. Heuristic Dense
         hq = heuristic_enc.encode_text(q)[0]
         res_h = [meta for _, meta in h_faiss.search(hq, top_k=10)]
 
-        # 2. TF-IDF
         qt = tfidf_vec.transform([q])
         sims = cosine_similarity(qt, doc_tfidf_mat).flatten()
-        top_t_idx = np.argsort(-sims)[:10]
-        res_tfidf = [records[i] for i in top_t_idx]
+        res_tfidf = [records[i] for i in np.argsort(-sims)[:10]]
 
-        # 3. Sparse BM25
         res_bm25 = [meta for _, meta in c_bm25.search(q, top_k=10)]
 
-        # 4 & 5. Contrastive Dense Pure-Pixel and Multimodal
         cq = contrastive_enc.encode_text([q])[0]
         res_cd_pure = [meta for _, meta in c_pure_faiss.search(cq, top_k=10)]
         res_cd_mm = [meta for _, meta in c_mm_faiss.search(cq, top_k=10)]
 
-        # 6. Hybrid Fusion (Pure-Pixel + BM25)
         cand_pure = hybrid_pure.search(q, cq, top_k=24, fusion_method="rrf")
         res_hyb_pure = cand_pure[:10]
 
-        # 7. Proposed Reranked (Pure-Pixel)
+        cand_vecs_pure = np.vstack([pure_doc_vecs[rec_id_to_pos[c["record_id"]]] for c in cand_pure]) if cand_pure else np.zeros((0, 512))
+        res_mmr = mmr_reranker.rerank(cand_pure, cand_vecs_pure, top_k=10)
+
         res_prop_pure = reranker.rerank(q, cand_pure, top_k=10)
 
-        # 8. Proposed Reranked (Multimodal)
         cand_mm = hybrid_mm.search(q, cq, top_k=24, fusion_method="rrf")
         res_prop_mm = reranker.rerank(q, cand_mm, top_k=10)
 
@@ -238,12 +272,56 @@ def evaluate_split(
             "Heuristic Dense Baseline (No Training)": res_h,
             "TF-IDF Baseline": res_tfidf,
             "Sparse Only (BM25)": res_bm25,
-            "Contrastive Dense (Pure-Pixel Images)": res_cd_pure,
             "Contrastive Dense (Multimodal Img+Text)": res_cd_mm,
+            "Contrastive Dense (Pure-Pixel Images)": res_cd_pure,
             "Hybrid Fusion (Dense Pure-Pixel + BM25)": res_hyb_pure,
-            "Proposed Full Pipeline (Pure-Pixel + Rerank)": res_prop_pure,
+            "Hybrid + Standard Cosine MMR": res_mmr,
             "Proposed Full Pipeline (Multimodal + Rerank)": res_prop_mm,
+            "Proposed Full Pipeline (Pure-Pixel + Rerank)": res_prop_pure,
         }
+
+        if splade_mat is not None:
+            sq = splade_enc.encode_text([q])[0]
+            ssims = np.matmul(splade_mat, sq)
+            mapping["SPLADE Sparse Expansion (Trained)"] = [records[i] for i in np.argsort(-ssims)[:10]]
+
+        if cb_vecs is not None:
+            cbsims = colbert_enc.score_query(q, cb_vecs, cb_masks)
+            mapping["ColBERT Late-Interaction (MaxSim)"] = [records[i] for i in np.argsort(-cbsims)[:10]]
+
+        if include_diagnostics:
+            bm25_top10_ids = {d["record_id"] for d in res_bm25}
+            pure_top10_ids = {d["record_id"] for d in res_cd_pure}
+            mm_top10_ids = {d["record_id"] for d in res_cd_mm}
+            diag_pure_jacc.append(len(bm25_top10_ids & pure_top10_ids) / max(1, len(bm25_top10_ids | pure_top10_ids)))
+            diag_mm_jacc.append(len(bm25_top10_ids & mm_top10_ids) / max(1, len(bm25_top10_ids | mm_top10_ids)))
+
+            # Full-corpus dense-sparse Spearman rank correlation
+            all_bm25 = c_bm25.bm25.get_scores(c_bm25.tokenize(q))
+            all_pure = np.matmul(pure_doc_vecs, cq)
+            all_mm = np.matmul(mm_doc_vecs, cq)
+            rho_p = spearmanr(all_bm25, all_pure).statistic
+            rho_m = spearmanr(all_bm25, all_mm).statistic
+            if np.isfinite(rho_p):
+                diag_pure_rho.append(float(rho_p))
+            if np.isfinite(rho_m):
+                diag_mm_rho.append(float(rho_m))
+
+            # Visual separation margin against same-specialty hard negative images
+            if qtype == "tri_modal":
+                target_img = [rid for rid in rel_ids if rid.endswith("_image")]
+                if target_img:
+                    t_pos = rec_id_to_pos[target_img[0]]
+                    t_cat = q_obj["category"]
+                    hard_neg_pos = [
+                        idx for idx, rec in enumerate(records)
+                        if rec["modality"] == "diagnostic_image" and rec["category"] == t_cat and idx != t_pos
+                    ]
+                    if hard_neg_pos:
+                        diag_pure_margin.append(float(np.dot(pure_doc_vecs[t_pos], cq) - np.mean([np.dot(pure_doc_vecs[h], cq) for h in hard_neg_pos])))
+                        diag_mm_margin.append(float(np.dot(mm_doc_vecs[t_pos], cq) - np.mean([np.dot(mm_doc_vecs[h], cq) for h in hard_neg_pos])))
+                diag_pure_img_hit3.append(1.0 if any(d["record_id"] in rel_ids and d["modality"] == "diagnostic_image" for d in res_prop_pure[:3]) else 0.0)
+                diag_mm_img_hit3.append(1.0 if any(d["record_id"] in rel_ids and d["modality"] == "diagnostic_image" for d in res_prop_mm[:3]) else 0.0)
 
         for mname, docs in mapping.items():
             rids = [d["record_id"] for d in docs]
@@ -288,22 +366,36 @@ def evaluate_split(
                         ],
                     })
 
-    return {
+    out = {
         "per_query_metrics": per_method_metrics,
         "by_query_type": per_method_by_type,
         "success_cases": success_cases,
         "failure_cases": failure_cases,
     }
+    if include_diagnostics:
+        out["pure_vs_mm_diagnostics"] = {
+            "dense_sparse_top10_jaccard_pure": round(float(np.mean(diag_pure_jacc)), 4),
+            "dense_sparse_top10_jaccard_mm": round(float(np.mean(diag_mm_jacc)), 4),
+            "dense_sparse_spearman_rho_pure": round(float(np.mean(diag_pure_rho)), 4),
+            "dense_sparse_spearman_rho_mm": round(float(np.mean(diag_mm_rho)), 4),
+            "visual_hard_neg_margin_pure": round(float(np.mean(diag_pure_margin)), 4),
+            "visual_hard_neg_margin_mm": round(float(np.mean(diag_mm_margin)), 4),
+            "tri_modal_image_hit_at3_pure": round(float(np.mean(diag_pure_img_hit3)), 4),
+            "tri_modal_image_hit_at3_mm": round(float(np.mean(diag_mm_img_hit3)), 4),
+        }
+    return out
 
 
 def evaluate_cross_modal_pure_pixels(
     test_records: List[Dict[str, Any]],
     contrastive_enc: CrossModalContrastiveEncoder,
     heuristic_enc: MultimodalBiomedCLIPEncoder,
+    splade_enc: SPLADESparseExpansionEncoder = None,
+    colbert_enc: ColBERTLateInteractionEncoder = None,
 ) -> Dict[str, Any]:
     """
-    Strict Text->Image (T->I) and Image->Text (I->T) retrieval on unseen test patients
-    using ONLY 288-d pure pixel features (zero caption/text hints on images).
+    Strict Text->Image (T->I) and Image->Text (I->T) retrieval on 48 unseen test patients
+    using ONLY pure-pixel features (zero caption/text hints on diagnostic images).
     """
     by_pid: Dict[str, Dict[str, Dict[str, Any]]] = {}
     for r in test_records:
@@ -311,11 +403,8 @@ def evaluate_cross_modal_pure_pixels(
 
     img_recs = [mods["diagnostic_image"] for mods in by_pid.values() if "diagnostic_image" in mods]
     img_paths = [r["file_path"] for r in img_recs]
-    img_ids = [r["record_id"] for r in img_recs]
 
-    # Paired patient clinical text summary (diagnosis + lab + Rx summary) for each test patient
     txt_corpus = []
-    txt_pids = []
     for r in img_recs:
         pid = r["patient_id"]
         mods = by_pid[pid]
@@ -325,41 +414,68 @@ def evaluate_cross_modal_pure_pixels(
             str(mods.get("scanned_lab_report", {}).get("clinical_summary", "")),
         ])
         txt_corpus.append(combined)
-        txt_pids.append(pid)
+
+    def _dir_metrics(sim_mat):
+        r1, r3, r5, mrr = [], [], [], []
+        for i in range(sim_mat.shape[0]):
+            order = np.argsort(-sim_mat[i])
+            rank = int(np.where(order == i)[0][0]) + 1
+            r1.append(1.0 if rank <= 1 else 0.0)
+            r3.append(1.0 if rank <= 3 else 0.0)
+            r5.append(1.0 if rank <= 5 else 0.0)
+            mrr.append(1.0 / rank)
+        return {
+            "R@1": round(float(np.mean(r1)), 4),
+            "R@3": round(float(np.mean(r3)), 4),
+            "R@5": round(float(np.mean(r5)), 4),
+            "MRR": round(float(np.mean(mrr)), 4),
+        }
 
     results = {}
-    for label, enc in [("Heuristic Baseline (Random Visual Proj)", heuristic_enc), ("Trained Contrastive Aligner (InfoNCE)", contrastive_enc)]:
+    for label, enc in [
+        ("Heuristic Random Visual Proj", heuristic_enc),
+        ("SPLADE Sparse Expansion", splade_enc),
+        ("Trained InfoNCE Aligner", contrastive_enc),
+    ]:
+        if enc is None:
+            continue
         if isinstance(enc, CrossModalContrastiveEncoder):
             v_vecs = enc.encode_image(img_paths, alpha_vis=1.0)
+            t_vecs = enc.encode_text(txt_corpus)
+        elif isinstance(enc, SPLADESparseExpansionEncoder):
+            v_vecs = enc.encode_image(img_paths)
             t_vecs = enc.encode_text(txt_corpus)
         else:
             v_vecs = enc.encode_image(img_paths, caption_hint=[None] * len(img_paths))
             t_vecs = enc.encode_text(txt_corpus)
 
-        sim_t2i = np.matmul(t_vecs, v_vecs.T)  # [24, 24]
-        sim_i2t = sim_t2i.T
-
-        def _dir_metrics(sim_mat):
-            r1, r3, r5, mrr, map_list = [], [], [], [], []
-            for i in range(sim_mat.shape[0]):
-                order = np.argsort(-sim_mat[i])
-                rank = int(np.where(order == i)[0][0]) + 1
-                r1.append(1.0 if rank <= 1 else 0.0)
-                r3.append(1.0 if rank <= 3 else 0.0)
-                r5.append(1.0 if rank <= 5 else 0.0)
-                mrr.append(1.0 / rank)
-                map_list.append(1.0 / rank)
-            return {
-                "R@1": round(float(np.mean(r1)), 4),
-                "R@3": round(float(np.mean(r3)), 4),
-                "R@5": round(float(np.mean(r5)), 4),
-                "MRR": round(float(np.mean(mrr)), 4),
-            }
-
+        sim_t2i = np.matmul(t_vecs, v_vecs.T)
         results[label] = {
             "Text_to_Image": _dir_metrics(sim_t2i),
-            "Image_to_Text": _dir_metrics(sim_i2t),
+            "Image_to_Text": _dir_metrics(sim_t2i.T),
         }
+
+    if colbert_enc is not None:
+        img_only_recs = [{"modality": "diagnostic_image", "file_path": p} for p in img_paths]
+        txt_only_recs = [{"modality": "handwritten_prescription"} for _ in txt_corpus]
+        v_cb, v_mk = colbert_enc.encode_corpus(img_only_recs, [""] * len(img_paths))
+        t_cb, t_mk = colbert_enc.encode_corpus(txt_only_recs, txt_corpus)
+        # sim_t2i[q, d]: query q in t_cb attends to doc d in v_cb
+        sim_cb_t2i = np.zeros((len(txt_corpus), len(img_paths)), dtype=np.float32)
+        for qi, qtxt in enumerate(txt_corpus):
+            sim_cb_t2i[qi] = colbert_enc.score_query(qtxt, v_cb, v_mk)
+        # sim_i2t[i, j]: image i patches attend to text j tokens
+        sim_cb_i2t = np.zeros((len(img_paths), len(txt_corpus)), dtype=np.float32)
+        for ii in range(len(img_paths)):
+            q_emb = v_cb[ii, :16]
+            s = np.einsum("kd,mld->mkl", q_emb, t_cb)
+            s = np.where(t_mk[:, None, :] > 0, s, -1e4)
+            sim_cb_i2t[ii] = s.max(axis=-1).mean(axis=-1)
+        results["ColBERT Late-Interaction (16 Patches)"] = {
+            "Text_to_Image": _dir_metrics(sim_cb_t2i),
+            "Image_to_Text": _dir_metrics(sim_cb_i2t),
+        }
+
     return results
 
 
@@ -368,15 +484,11 @@ def profile_detailed_latency(
     test_queries: List[Dict[str, Any]],
     contrastive_enc: CrossModalContrastiveEncoder,
     repeats: int = 50,
-    alpha: float = 0.45,
+    alpha: float = 0.35,
     rrf_k: int = 40,
     rerank_weights: Dict[str, float] = None,
 ) -> Dict[str, Any]:
-    """
-    Measures offline ingestion/training and online query latency (50 repetitions per query)
-    with mean, median, std, p95, and p99 breakdowns on CPU.
-    """
-    # 1. Offline ingestion latency per modality (sample 12 records per modality)
+    """Measures offline ingestion and online CPU search latency (20 queries x 50 reps = 1,000 runs)."""
     rx_ext = HandwrittenPrescriptionExtractor(use_trocr=False)
     lab_ext = ScannedLabReportExtractor(use_tesseract=False)
     img_proc = MedicalImageProcessor()
@@ -399,12 +511,10 @@ def profile_detailed_latency(
             "p95_ms": round(float(np.percentile(times, 95)), 3),
         }
 
-    # 2. Online search latency breakdown over 20 test queries x 50 repetitions = 1,000 timed runs
-    faiss_mgr, bm25_idx, _ = _build_split_indexes(test_records, contrastive_enc, pure_pixel_images=True)
+    faiss_mgr, bm25_idx, _, _ = _build_split_indexes(test_records, contrastive_enc, pure_pixel_images=True)
     hybrid = HybridRetriever(faiss_mgr, bm25_idx, default_alpha=alpha, rrf_k=rrf_k)
     reranker = ClinicalRelevanceReranker(weights=rerank_weights)
 
-    # Warmup
     for _ in range(5):
         qv = contrastive_enc.encode_text([test_queries[0]["query"]])[0]
         cands = hybrid.search(test_queries[0]["query"], qv, top_k=24)
@@ -446,11 +556,14 @@ def profile_detailed_latency(
     }
 
 
-def run_full_scientific_evaluation(seeds: Tuple[int, ...] = (42, 101, 202, 303, 404)) -> Dict[str, Any]:
+def run_full_scientific_evaluation(
+    seeds: Tuple[int, ...] = (42, 101, 202, 303, 404),
+    epochs: int = 160,
+    out_file: Path = DOCS_DIR / "scientific_benchmark_results.json",
+) -> Dict[str, Any]:
     specs = get_system_specs()
     print("Hardware:", specs)
 
-    # Generate primary cohort (seed=42) and run validation hyperparameter sweep
     primary_manifest = generate_expanded_benchmark_cohort(seed=seeds[0])
     train_recs = [r for r in primary_manifest["records"] if r["split"] == "train"]
     val_recs = [r for r in primary_manifest["records"] if r["split"] == "val"]
@@ -460,11 +573,18 @@ def run_full_scientific_evaluation(seeds: Tuple[int, ...] = (42, 101, 202, 303, 
 
     t_train0 = time.perf_counter()
     c_enc_primary = CrossModalContrastiveEncoder(embedding_dim=512, seed=seeds[0])
-    train_summary = c_enc_primary.fit(train_recs, epochs=160)
+    train_summary = c_enc_primary.fit(train_recs, epochs=epochs)
     train_ms = round((time.perf_counter() - t_train0) * 1000.0, 1)
+
+    spl_primary = SPLADESparseExpansionEncoder(vocab_dim=768, seed=seeds[0])
+    spl_primary.fit(train_recs, epochs=110)
+
+    cb_primary = ColBERTLateInteractionEncoder(token_dim=128, max_tokens=20, seed=seeds[0])
+    cb_primary.fit(train_recs, epochs=80)
+
     h_enc = MultimodalBiomedCLIPEncoder(embedding_dim=512, use_hf=False)
 
-    # Validation sweep for alpha & rrf_k (on val split only!)
+    # Validation sweep for alpha & rrf_k (on val split only)
     val_sweep = []
     for alpha in (0.35, 0.45, 0.55, 0.65):
         for rrf_k in (20, 40, 60):
@@ -482,7 +602,7 @@ def run_full_scientific_evaluation(seeds: Tuple[int, ...] = (42, 101, 202, 303, 
     best_alpha = float(best_hp["alpha"])
     best_rrf_k = int(best_hp["rrf_k"])
 
-    # Validation sweep for clinical re-ranking weights (on val split only!)
+    # Validation sweep for clinical re-ranking weights
     weight_candidates = {
         "Default Config (0.40/0.25/0.15/0.10/0.10)": {"dense_similarity": 0.40, "clinical_concept_match": 0.25, "modality_diversity": 0.15, "temporal_recency": 0.10, "confidence_score": 0.10},
         "Val-Tuned Balanced (0.60/0.08/0.22/0.05/0.05)": {"dense_similarity": 0.60, "clinical_concept_match": 0.08, "modality_diversity": 0.22, "temporal_recency": 0.05, "confidence_score": 0.05},
@@ -502,7 +622,7 @@ def run_full_scientific_evaluation(seeds: Tuple[int, ...] = (42, 101, 202, 303, 
     best_w_entry = max(val_weight_sweep, key=lambda x: (x["val_MAP"] + 0.25 * x["val_Div@3"], x["val_NDCG@5"]))
     best_weights = best_w_entry["weights"]
 
-    # Re-ranking component ablation on primary test split around selected weights
+    # Component ablation on primary test split
     ablation_configs = {
         "Selected Full Rerank": best_weights,
         "No Diversity (w_div=0.00)": {**best_weights, "dense_similarity": best_weights["dense_similarity"] + best_weights["modality_diversity"], "modality_diversity": 0.0},
@@ -518,27 +638,41 @@ def run_full_scientific_evaluation(seeds: Tuple[int, ...] = (42, 101, 202, 303, 
             for k in ("P@1", "P@3", "R@3", "R@5", "MRR", "MAP", "NDCG@5", "Modality_Diversity@3")
         }
 
-    # Multi-seed held-out Test Evaluation (5 seeds x 60 queries = 300 query-evaluations)
+    # Multi-seed held-out Test Evaluation (5 seeds x 144 queries = 720 runs)
     seed_aggregates: Dict[str, List[Dict[str, float]]] = {}
     all_query_maps: Dict[str, List[float]] = {}
     all_query_ndcgs: Dict[str, List[float]] = {}
     all_query_divs: Dict[str, List[float]] = {}
     cross_modal_seeds: Dict[str, List[Dict[str, Any]]] = {}
+    diag_seeds: List[Dict[str, float]] = []
     query_type_breakdown_primary = None
     primary_cases = None
 
     for s in seeds:
+        print(f"--- Evaluating seed {s} ---", flush=True)
         manifest = primary_manifest if s == seeds[0] else generate_expanded_benchmark_cohort(seed=s)
         tr = [r for r in manifest["records"] if r["split"] == "train"]
         te = [r for r in manifest["records"] if r["split"] == "test"]
         tq = manifest["test_queries"]
 
-        c_enc = c_enc_primary if s == seeds[0] else CrossModalContrastiveEncoder(embedding_dim=512, seed=s)
-        if s != seeds[0]:
-            c_enc.fit(tr, epochs=160)
+        if s == seeds[0]:
+            c_enc, spl_enc, cb_enc = c_enc_primary, spl_primary, cb_primary
+        else:
+            c_enc = CrossModalContrastiveEncoder(embedding_dim=512, seed=s)
+            c_enc.fit(tr, epochs=epochs)
+            spl_enc = SPLADESparseExpansionEncoder(vocab_dim=768, seed=s)
+            spl_enc.fit(tr, epochs=110)
+            cb_enc = ColBERTLateInteractionEncoder(token_dim=128, max_tokens=20, seed=s)
+            cb_enc.fit(tr, epochs=80)
 
-        ev = evaluate_split(te, tq, tr, c_enc, h_enc, alpha=best_alpha, rrf_k=best_rrf_k, rerank_weights=best_weights)
-        cm = evaluate_cross_modal_pure_pixels(te, c_enc, h_enc)
+        ev = evaluate_split(
+            te, tq, tr, c_enc, h_enc,
+            splade_enc=spl_enc, colbert_enc=cb_enc,
+            alpha=best_alpha, rrf_k=best_rrf_k, rerank_weights=best_weights,
+            include_diagnostics=True,
+        )
+        diag_seeds.append(ev["pure_vs_mm_diagnostics"])
+        cm = evaluate_cross_modal_pure_pixels(te, c_enc, h_enc, splade_enc=spl_enc, colbert_enc=cb_enc)
         for cm_name, cm_vals in cm.items():
             cross_modal_seeds.setdefault(cm_name, []).append(cm_vals)
 
@@ -562,7 +696,6 @@ def run_full_scientific_evaluation(seeds: Tuple[int, ...] = (42, 101, 202, 303, 
             all_query_ndcgs.setdefault(mname, []).extend([x["NDCG@5"] for x in qlist])
             all_query_divs.setdefault(mname, []).extend([x["Modality_Diversity@3"] for x in qlist])
 
-    # Aggregate mean +/- std across seeds + 95% bootstrap CI on 300 query runs + Wilcoxon p-values
     metric_keys = ("P@1", "P@3", "R@3", "R@5", "MRR", "MAP", "NDCG@5", "Modality_Diversity@3")
     summary_table = {}
     prop_maps = all_query_maps["Proposed Full Pipeline (Pure-Pixel + Rerank)"]
@@ -601,7 +734,14 @@ def run_full_scientific_evaluation(seeds: Tuple[int, ...] = (42, 101, 202, 303, 
                 for k in ("R@1", "R@3", "R@5", "MRR")
             }
 
-    # Restore primary seed=42 manifest on disk so cohort files match reported cases
+    diag_summary = {
+        k: {
+            "mean": round(float(np.mean([d[k] for d in diag_seeds])), 4),
+            "std": round(float(np.std([d[k] for d in diag_seeds])), 4),
+        }
+        for k in diag_seeds[0].keys()
+    }
+
     generate_expanded_benchmark_cohort(seed=seeds[0])
     latency_profile = profile_detailed_latency(
         test_recs,
@@ -616,13 +756,14 @@ def run_full_scientific_evaluation(seeds: Tuple[int, ...] = (42, 101, 202, 303, 
     final_report = {
         "hardware_environment": specs,
         "dataset_summary": {
-            "total_patients": 60,
-            "total_records": 180,
-            "specialties": 6,
-            "phenotypes": 24,
-            "splits": {"train": 72, "val": 36, "test": 72},
+            "total_patients": primary_manifest["total_patients"],
+            "total_records": primary_manifest["total_records"],
+            "specialties": primary_manifest["specialties"],
+            "phenotypes": primary_manifest["phenotypes"],
+            "splits": primary_manifest["splits"],
             "val_queries": len(val_queries),
             "test_queries_per_seed": len(test_queries),
+            "total_test_query_evaluations": len(test_queries) * len(seeds),
             "seeds": list(seeds),
         },
         "contrastive_training_primary": {**train_summary, "train_wall_ms": train_ms},
@@ -635,6 +776,7 @@ def run_full_scientific_evaluation(seeds: Tuple[int, ...] = (42, 101, 202, 303, 
         "validation_hyperparameter_sweep": val_sweep,
         "validation_weight_sweep": val_weight_sweep,
         "main_test_results_5_seeds": summary_table,
+        "pure_vs_multimodal_diagnostics_5_seeds": diag_summary,
         "cross_modal_pure_pixel_retrieval_5_seeds": cross_modal_summary,
         "reranker_component_ablation": component_ablations,
         "query_type_breakdown_seed42": query_type_breakdown_primary,
@@ -642,23 +784,33 @@ def run_full_scientific_evaluation(seeds: Tuple[int, ...] = (42, 101, 202, 303, 
         "qualitative_cases_seed42": primary_cases,
     }
 
-    out_file = DOCS_DIR / "scientific_benchmark_results.json"
+    out_file.parent.mkdir(parents=True, exist_ok=True)
     with open(out_file, "w", encoding="utf-8") as f:
         json.dump(final_report, f, indent=2)
     print("Saved scientific benchmark results to:", out_file)
     return final_report
 
 
-if __name__ == "__main__":
-    rep = run_full_scientific_evaluation()
-    print("\n=== MAIN TEST RESULTS (5 SEEDS x 60 QUERIES = 300 RUNS) ===")
+def main():
+    parser = argparse.ArgumentParser(description="Run reproducible 5-seed scientific benchmark suite.")
+    parser.add_argument("--seeds", type=int, nargs="+", default=[42, 101, 202, 303, 404], help="Random seeds.")
+    parser.add_argument("--epochs", type=int, default=160, help="Training epochs for InfoNCE aligner.")
+    parser.add_argument("--output", type=Path, default=DOCS_DIR / "scientific_benchmark_results.json", help="Output JSON path.")
+    args = parser.parse_args()
+
+    rep = run_full_scientific_evaluation(seeds=tuple(args.seeds), epochs=args.epochs, out_file=args.output)
+    print("\n=== MAIN TEST RESULTS (5 SEEDS x 144 QUERIES = 720 RUNS) ===")
     for k, v in rep["main_test_results_5_seeds"].items():
         print(
             f"{k:46s} | P@1={v['P@1']['mean']:.4f} | P@3={v['P@3']['mean']:.4f} | "
             f"R@5={v['R@5']['mean']:.4f} | MAP={v['MAP']['mean']:.4f}±{v['MAP']['std']:.4f} | "
             f"Div@3={v['Modality_Diversity@3']['mean']:.4f}"
         )
-    print("\n=== PURE-PIXEL CROSS-MODAL (24 UNSEEN TEST IMAGES, ZERO CAPTION) ===")
+    print("\n=== PURE-PIXEL VS MULTIMODAL DIAGNOSTICS ===")
+    print(json.dumps(rep["pure_vs_multimodal_diagnostics_5_seeds"], indent=2))
+    print("\n=== PURE-PIXEL CROSS-MODAL (48 UNSEEN TEST IMAGES, ZERO CAPTION) ===")
     print(json.dumps(rep["cross_modal_pure_pixel_retrieval_5_seeds"], indent=2))
-    print("\n=== LATENCY (ms, 50 reps x 20 queries) ===")
-    print(json.dumps(rep["latency_profile_50_reps"], indent=2))
+
+
+if __name__ == "__main__":
+    main()

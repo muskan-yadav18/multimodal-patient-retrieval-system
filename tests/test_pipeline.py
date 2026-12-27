@@ -21,6 +21,11 @@ from src.ingestion.ocr_handwritten import HandwrittenPrescriptionExtractor
 from src.ingestion.ocr_scanned_reports import ScannedLabReportExtractor
 from src.ingestion.medical_image_processor import MedicalImageProcessor, apply_clahe_grayscale
 from src.embeddings.biomed_clip_encoder import MultimodalBiomedCLIPEncoder
+from src.embeddings.contemporary_baselines import (
+    ColBERTLateInteractionEncoder,
+    MMRRerankerBaseline,
+    SPLADESparseExpansionEncoder,
+)
 from src.embeddings.contrastive_aligner import CrossModalContrastiveEncoder
 from src.indexing.faiss_index import FAISSIndexManager
 from src.indexing.keyword_index import BM25KeywordIndex
@@ -113,6 +118,27 @@ class TestMultimodalPipeline(unittest.TestCase):
         self.assertEqual(i_vec.shape, (1, EMBEDDING_DIM))
         self.assertAlmostEqual(float(np.linalg.norm(t_vec[0])), 1.0, places=4)
         self.assertAlmostEqual(float(np.linalg.norm(i_vec[0])), 1.0, places=4)
+
+        # Verify contemporary neural & MMR comparators on train split
+        spl = SPLADESparseExpansionEncoder(vocab_dim=256, seed=42)
+        spl.fit(train_recs[:30], epochs=10)
+        self.assertTrue(spl.is_trained)
+        self.assertEqual(spl.encode_image([test_img["file_path"]]).shape[0], 1)
+
+        cb = ColBERTLateInteractionEncoder(token_dim=64, max_tokens=12, seed=42)
+        cb.fit(train_recs[:30], epochs=10)
+        self.assertTrue(cb.is_trained)
+        cb_v, cb_m = cb.encode_corpus([test_img], [""])
+        scores = cb.score_query("renal kidney creatinine", cb_v, cb_m)
+        self.assertEqual(scores.shape, (1,))
+
+        mmr = MMRRerankerBaseline(lam=0.70)
+        cands = [
+            {"record_id": "a", "hybrid_score": 0.9},
+            {"record_id": "b", "hybrid_score": 0.85},
+        ]
+        mmr_out = mmr.rerank(cands, np.array([[1.0, 0.0], [1.0, 0.0]], dtype=np.float32), top_k=2)
+        self.assertEqual(len(mmr_out), 2)
 
     def test_biomed_clip_encoder_normalization_and_visual_features(self):
         enc = MultimodalBiomedCLIPEncoder(embedding_dim=EMBEDDING_DIM, use_hf=False)
